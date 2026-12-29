@@ -21,7 +21,7 @@ docker pull php:8.5-cli-alpine
 
 Use `.claude/scripts/php.sh` as the PHP entry point. It uses host PHP when present, otherwise the local Docker image `php:8.5-cli-alpine`. It never pulls automatically; install that image with `docker pull php:8.5-cli-alpine`. If neither host PHP nor the image is available, it exits 127. To use another PHP image, set `REVERSI4COLORPHP_PHP_IMAGE=php:8.4-cli-alpine`.
 
-Use `.claude/scripts/run-tests.sh` to determine test success. `scripts/Test/Test.php` exits 0 even when cases fail. Six suites with 220 cases pass on PHP 8.4 and 8.5 with zero diagnostics (2026-12-30). Add a new suite to `scripts/Test/Test.php` and update the expected suite count in `.claude/scripts/run-tests.sh` (currently 6). The first suite, `TestReversiSetting`, prints `TestReversiPoint` on its End line. Do not update the tracked, old `scripts/Test/result.txt`.
+Use `.claude/scripts/run-tests.sh` to determine test success. `scripts/Test/Test.php` exits 0 even when cases fail. Seven suites with 230 cases pass on PHP 8.4 and 8.5 with zero diagnostics (2026-12-30). Add a new suite to `scripts/Test/Test.php` and update the expected suite count in `.claude/scripts/run-tests.sh` (currently 7). The first suite, `TestReversiSetting`, prints `TestReversiPoint` on its End line. Do not update the tracked, old `scripts/Test/result.txt`.
 
 Make targets `test`, `lint`, `hooks-test`, `check`, and `run` are optional aliases; Make may not be installed in every environment.
 
@@ -32,6 +32,7 @@ Run `git commit` as its own command, not after `cd` or `&&`: commit-time checks 
 ## Development rules
 
 - Keep tests deterministic. CPU moves use `rand()`. Arrange board states directly with `Reversi::setMasuStsForcibly()` instead of relying on random play.
+- The whole-game test `TestWholeGame` fixes the random seed with `srand()`.
 - Preserve tab indentation, `///` comment headers, and each file's current line endings. Check line endings with `git ls-files --eol`; many PHP files use CRLF.
 - `scripts/` contains application code. The only exceptions are `scripts/shared-hooks.sh` and `scripts/shared-hooks.conf`; put development helpers under `.claude/scripts/`.
 - Files in `.claude/hooks/shared-hooks.manifest` must be exact copies of the corresponding files at the commit recorded in `scripts/shared-hooks.conf` in `go_trumpcards`. A mismatch fails CI. Fix shared hooks in `go_trumpcards`, then run `bash scripts/shared-hooks.sh sync <SHA>`. Put PHP-specific checks in `php-syntax-guard.sh`.
