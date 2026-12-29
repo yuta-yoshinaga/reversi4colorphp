@@ -135,6 +135,17 @@ class TestGameFlow
 			}
 			$this->check("the CPU players before player $player open the game in order", array(), $problems);
 		}
+		// CPU 3 人の初手だけで赤の石がなくなることがある (8x8 の種 73 と 151、6x6 の種 119 など)。そのときは選び直す。
+		foreach (array(6, 8) as $size) {
+			$problems = array();
+			for ($seed = 0; $seed < 200; $seed++) {
+				srand($seed);
+				$play = $this->newGame(array('mMode' => 0, 'mType' => 1, 'mPlayer' => 4, 'mMasuCnt' => $size));
+				$colors = array_map(function($move){ return $move[0]; }, $this->history($play));
+				if ($colors !== array(1, 2, 3) || $play->getmCurColor() !== 4 || $play->getmReversi()->getColorEna(4) !== 0) $problems[] = "seed $seed " . json_encode($colors);
+			}
+			$this->check("red can always move after the opening on $size", array(), $problems);
+		}
 		$play = $this->newGame(array('mMode' => 1, 'mPlayer' => 3, 'mMasuCnt' => 8));
 		$this->check('four players start with player 1 whatever the color setting', array(1, 0), array($play->getmCurColor(), $play->getmReversi()->getHistoryCnt()));
 		$this->check('the start of 8x8', self::START, $this->rows($play));

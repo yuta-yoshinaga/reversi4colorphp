@@ -1085,26 +1085,26 @@ class ReversiPlay
 		$this->_mReversi->reset();
 		if ($this->_mSetting->getmMode() == ReversiConst::$DEF_MODE_ONE) {
 			if ($this->_mCurColor != ReversiConst::$REVERSI_STS_BLACK) {
-				$tmpCol = 0;
-				$pCnt = 0;
-				$nxCol = 0;
-				$pInfo = NULL;
-				$tmpCol = ReversiConst::$REVERSI_STS_BLACK;
-				for(;;){
-					$pCnt = $this->_mReversi->getPointCnt($tmpCol);
-					if($pCnt != 0)	$pInfo = $this->_mReversi->getPoint($tmpCol,rand(0,$pCnt - 1));
-					else			$pInfo = NULL;
-					if($pInfo != NULL){
-						$this->_mReversi->setMasuSts($tmpCol,$pInfo->gety(),$pInfo->getx());
-						if($this->_mSetting->getmType() == ReversiConst::$DEF_TYPE_HARD) $this->_mReversi->AnalysisReversi($this->_mPassEnaB,$this->_mPassEnaW,$this->_mPassEnaL,$this->_mPassEnaR);
+				// *** CPU の初手だけで人間の石がなくなり、置けなくなることがある。そのときは選び直す *** //
+				do {
+					$this->_mReversi->reset();
+					$tmpCol = ReversiConst::$REVERSI_STS_BLACK;
+					for(;;){
+						$pCnt = $this->_mReversi->getPointCnt($tmpCol);
+						if($pCnt != 0)	$pInfo = $this->_mReversi->getPoint($tmpCol,rand(0,$pCnt - 1));
+						else			$pInfo = NULL;
+						if($pInfo != NULL){
+							$this->_mReversi->setMasuSts($tmpCol,$pInfo->gety(),$pInfo->getx());
+							if($this->_mSetting->getmType() == ReversiConst::$DEF_TYPE_HARD) $this->_mReversi->AnalysisReversi($this->_mPassEnaB,$this->_mPassEnaW,$this->_mPassEnaL,$this->_mPassEnaR);
+						}
+						$nxCol = $this->getNextCol($tmpCol);
+						if($nxCol == $this->_mCurColor){
+							break;
+						}else{
+							$tmpCol = $nxCol;
+						}
 					}
-					$nxCol = $this->getNextCol($tmpCol);
-					if($nxCol == $this->_mCurColor){
-						break;
-					}else{
-						$tmpCol = $nxCol;
-					}
-				}
+				} while($this->_mReversi->getColorEna($this->_mCurColor) != 0);
 			}
 		}
 
