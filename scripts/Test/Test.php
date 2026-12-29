@@ -56,6 +56,18 @@ require_once("TestGameFlow.php");
 $testObj1 = new TestGameFlow();
 $testObj1->test_run();
 
+require_once("TestGameServer.php");
+$testObj1 = new TestGameServer();
+$testObj1->test_run();
+
+require_once("TestLayers.php");
+$testObj1 = new TestLayers();
+$testObj1->test_run();
+
+require_once("TestRequestOrigin.php");
+$testObj1 = new TestRequestOrigin();
+$testObj1->test_run();
+
 $time_end = microtime(true);								// 処理時間計測終了
 $time = $time_end - $time_start;							// 処理時間を求める
 
