@@ -4,7 +4,7 @@
 
 Reversi4colorPHP is a plain PHP four-color Reversi web application (black, white, blue, and red). `composer.json` requires only `ext-mbstring`; it does not pin a PHP version. Framework, PHPUnit, static analysis, formatting, and coverage tooling are not configured.
 
-`index.html` loads `js/ReversiSetting.min.js` and `js/func.min.js`. Changes to `js/ReversiSetting.js` or `js/func.js` do not reach the page until the minified files are regenerated; this repository has no minification command. `js/func.js` sends jQuery POST requests to `scripts/Controller/index.php` for `setSetting`, `reset`, and `reversiPlay`. The controller loads the session's `ReversiPlay` object and returns JSON `callbacks`: `ViewMsgDlg`, `DrawSingle`, `CurColMsg`, `CurStsMsg`, and `Wait`. The controller always loads `scripts/debuglib.php`; if POST data contains `aj_debug`, it returns debug output instead of JSON.
+`index.html` loads `js/ReversiSetting.min.js` and `js/func.min.js`. Changes to `js/ReversiSetting.js` or `js/func.js` do not reach the page until the minified files are regenerated; this repository has no minification command. `js/func.js` sends jQuery POST requests to `scripts/Controller/index.php` for `setSetting`, `reset`, and `reversiPlay`. The controller loads the session's `ReversiPlay` object and returns JSON `callbacks`: `ViewMsgDlg`, `DrawSingle`, `CurColMsg`, `CurStsMsg`, and `Wait`. `ReversiSetting::fromRequest()` validates incoming setting values and leaves invalid values at their defaults. `scripts/debuglib.php` is not currently used.
 
 Settings are stored in browser `localStorage` under the `appSetting2` key in `js/func.js`. `ReversiPlay::__sleep()` defines what is saved in the PHP session; review it when adding properties. Model classes are `ReversiPlay` (turns and CPU), `Reversi` (board rules), `ReversiAnz` (analysis values), `ReversiSetting`, `ReversiConst`, `ReversiPoint`, `ReversiHistory`, and `Delegate`.
 
@@ -17,11 +17,12 @@ for t in .claude/hooks/*.test.sh .agents/hooks/*.test.sh; do bash "$t" || exit $
 bash scripts/shared-hooks.sh check
 PORT=8080 bash .claude/scripts/serve.sh
 docker pull php:8.5-cli-alpine
+bash .claude/scripts/container-test.sh  # requires Docker
 ```
 
 Use `.claude/scripts/php.sh` as the PHP entry point. It uses host PHP when present, otherwise the local Docker image `php:8.5-cli-alpine`. It never pulls automatically; install that image with `docker pull php:8.5-cli-alpine`. If neither host PHP nor the image is available, it exits 127. To use another PHP image, set `REVERSI4COLORPHP_PHP_IMAGE=php:8.4-cli-alpine`.
 
-Use `.claude/scripts/run-tests.sh` to determine test success. `scripts/Test/Test.php` exits 0 even when cases fail. Seven suites with 230 cases pass on PHP 8.4 and 8.5 with zero diagnostics (2026-12-30). Add a new suite to `scripts/Test/Test.php` and update the expected suite count in `.claude/scripts/run-tests.sh` (currently 7). The first suite, `TestReversiSetting`, prints `TestReversiPoint` on its End line. Do not update the tracked, old `scripts/Test/result.txt`.
+Use `.claude/scripts/run-tests.sh` to determine test success. `scripts/Test/Test.php` exits 0 even when cases fail. Eight suites pass on PHP 8.4 and 8.5 with zero diagnostics (2026-12-30). Add a new suite to `scripts/Test/Test.php` and update the expected suite count in `.claude/scripts/run-tests.sh` (currently 8). The first suite, `TestReversiSetting`, prints `TestReversiPoint` on its End line. Do not update the tracked, old `scripts/Test/result.txt`.
 
 Make targets `test`, `lint`, `hooks-test`, `check`, and `run` are optional aliases; Make may not be installed in every environment.
 
@@ -41,11 +42,11 @@ Run `git commit` as its own command, not after `cd` or `&&`: commit-time checks 
 
 ## Git
 
-The default branch and pull request target are `develop`. No deployment is configured in this repository. Pushes and merges require explicit user instruction in the current session.
+The default branch and pull request target are `develop`. Render automatically deploys `develop` to `reversi4colorphp-dev` and `master` to production `reversi4colorphp` from the Dockerfile; deployments do not wait for CI results. Games are stored in sessions, so redeployments and 15 minutes without activity clear games. Both services use these build filters: `Dockerfile`, `.dockerignore`, `index.html`, `js/**`, `css/**`, `images/**`, `fonts/**`, `scripts/Controller/**`, `scripts/Model/**`. Their health check path is `/`. If the Dockerfile copies a new path, update both services’ build filters. Pushes and merges require explicit user instruction in the current session.
 
 Use Conventional Commits: `<type>[optional scope]: <description>`.
 
-The Renovate configuration is in `renovate.json`. It configures pull requests targeting `develop` on Mondays from 00:00 to 09:00 Asia/Tokyo, for versions at least seven days old. Automatic merging is disabled. Whether the Renovate app is installed for this repository has not been confirmed.
+The Renovate configuration is in `renovate.json`. It configures pull requests targeting `develop` on Mondays from 00:00 to 09:00 Asia/Tokyo, for versions at least seven days old. Automatic merging is disabled.
 
 ## Skill routing
 
