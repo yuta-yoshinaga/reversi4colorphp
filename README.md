@@ -13,9 +13,7 @@ git clone https://github.com/yuta-yoshinaga/reversi4colorphp.git
 cd reversi4colorphp
 ```
 
-### Deploy
-![herokubutton](https://www.herokucdn.com/deploy/button.svg)  
-[Heroku](https://reversi4colorphp.herokuapp.com/)<br>
+### Document
 [API Document](https://yuta-yoshinaga.github.io/reversi4colorphp/)
 
 ## Future Releases
