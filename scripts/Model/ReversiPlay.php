@@ -199,8 +199,8 @@ class ReversiPlay
 		$this->_mPlayLock = 1;
 		if ($this->_mReversi->getColorEna($this->_mCurColor) == 0) {
 			if ($this->_mReversi->setMasuSts($this->_mCurColor, $y, $x) == 0) {
-				if ($this->_mSetting->mType == ReversiConst::$DEF_TYPE_HARD) $this->_mReversi->AnalysisReversi($this->_mPassEnaB, $this->_mPassEnaW, $this->_mPassEnaL, $this->_mPassEnaR);
-				if ($this->_mSetting->mAssist == ReversiConst::$DEF_ASSIST_ON) {
+				if ($this->_mSetting->getmType() == ReversiConst::$DEF_TYPE_HARD) $this->_mReversi->AnalysisReversi($this->_mPassEnaB, $this->_mPassEnaW, $this->_mPassEnaL, $this->_mPassEnaR);
+				if ($this->_mSetting->getmAssist() == ReversiConst::$DEF_ASSIST_ON) {
 					// *** メッセージ送信 *** //
 					$this->execMessage(ReversiConst::$LC_MSG_ERASE_INFO_ALL, NULL);
 				}
@@ -255,7 +255,7 @@ class ReversiPlay
 				$this->reversiPlayEnd();
 			}
 		}
-		if ($pass == 1 && cpuEna == 0) {
+		if ($pass == 1 && $cpuEna == 0) {
 			if ($this->_mSetting->getmMode() == ReversiConst::$DEF_MODE_ONE) {				// CPU対戦
 				if ($this->_mSetting->getmAssist() == ReversiConst::$DEF_ASSIST_ON) {
 					// *** メッセージ送信 *** //
@@ -431,7 +431,7 @@ class ReversiPlay
 				$cpuEna = 0;
 				// *** CPU対戦 *** //
 				$pCnt = $this->_mReversi->getPointCnt($color);
-				$pInfo = $this->_mReversi->getPoint($color, rand(0,$pCnt));
+				$pInfo = $this->_mReversi->getPoint($color, rand(0,$pCnt - 1));
 				if ($pInfo != NULL) {
 					$setY = $pInfo->gety();
 					$setX = $pInfo->getx();
@@ -453,7 +453,7 @@ class ReversiPlay
 						$othBet = 0;
 						$ownBet = 0;
 						$endZone = 0;
-						if($color == ReversiConst.REVERSI_STS_BLACK){
+						if($color == ReversiConst::$REVERSI_STS_BLACK){
 							$othColor[0] = ReversiConst::$REVERSI_STS_WHITE;
 							$othColor[1] = ReversiConst::$REVERSI_STS_BLUE;
 							$othColor[2] = ReversiConst::$REVERSI_STS_RED;
@@ -472,7 +472,7 @@ class ReversiPlay
 						}
 						$othBet = 0;
 						for($i=0;$i<3;$i++){
-							$othBet += $this->_mReversi->getBetCnt($othColor[i]);	// 対戦相手のコマ数
+							$othBet += $this->_mReversi->getBetCnt($othColor[$i]);	// 対戦相手のコマ数
 						}
 						$ownBet = $this->_mReversi->getBetCnt($color);				// 自分のコマ数
 						$endZone = 0;
@@ -593,7 +593,7 @@ class ReversiPlay
 									}
 									$mem = $mem2;
 								}
-								if ($mem == -1) $mem = rand(0,$rcnt1);
+								if ($mem == -1) $mem = rand(0,$rcnt1 - 1);
 							} else if ($kadocnt != 0) {
 								for ($i = 0; $i < $kadocnt; $i++) {
 									if ($this->_mSetting->getmType() == ReversiConst::$DEF_TYPE_HARD) {
@@ -645,7 +645,7 @@ class ReversiPlay
 									}
 									$mem = $mem2;
 								}
-								if ($mem == -1) $mem = rand(0,$kadocnt);
+								if ($mem == -1) $mem = rand(0,$kadocnt - 1);
 								// *** 置いても平気な角があればそこに置く*** //
 								for ($i = 0; $i < $kadocnt; $i++) {
 									if ($this->_mReversi->checkEdge($color, $this->_mEdge[$i]->gety(), $this->_mEdge[$i]->getx()) != 0) {
@@ -787,7 +787,7 @@ class ReversiPlay
 				$tmpCol = ReversiConst::$REVERSI_STS_BLACK;
 				for(;;){
 					$pCnt = $this->_mReversi->getPointCnt($tmpCol);
-					if($pCnt != 0)	$pInfo = $this->_mReversi->getPoint($tmpCol,rand(0,$pCnt));
+					if($pCnt != 0)	$pInfo = $this->_mReversi->getPoint($tmpCol,rand(0,$pCnt - 1));
 					else			$pInfo = NULL;
 					if($pInfo != NULL){
 						$this->_mReversi->setMasuSts($tmpCol,$pInfo->gety(),$pInfo->getx());
