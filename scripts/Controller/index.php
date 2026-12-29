@@ -17,7 +17,6 @@
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
-	require_once("../debuglib.php");
 	require_once("../Model/ReversiPlay.php");
 
 	// *** PHP 警告表示 OFF *** //
@@ -92,12 +91,13 @@
 	////////////////////////////////////////////////////////////////////////////////
 	$param_func = "";
 	if(isset($_POST["func"]))				$param_func = $_POST["func"];
-	else									return_error('parameter error!');
+	else									return_error();
 
+	if(!is_string($param_func))				return_error();
 	if($param_func == 'setSetting')			setSetting($reversiPlay);
 	else if($param_func == 'reset')			reset2($reversiPlay);
 	else if($param_func == 'reversiPlay')	reversiPlay($reversiPlay);
-	else									return_error('func 指定が不正です。 '. $param_func);
+	else									return_error();
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			JSON 形式出力関数
@@ -109,14 +109,8 @@
 	///
 	////////////////////////////////////////////////////////////////////////////////
 	function return_json($result){
-		if(isset($_POST["aj_debug"]))
-			print_a($result);
-		else{
-			header('Access-Control-Allow-Origin: null');
-			header('Access-Control-Allow-Credentials: true');
-			header('Content-Type: application/json');
-			echo json_encode($result);
-		}
+		header('Content-Type: application/json');
+		echo json_encode($result);
 		session_write_close();
 		exit;
 	}
@@ -129,20 +123,12 @@
 	///	@date			2018.03.02
 	///
 	////////////////////////////////////////////////////////////////////////////////
-	function return_error($result){
-		echo($result);
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			Ajax出力
-	///	@fn				print_ajax()
-	///	@return			実行結果json
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.03.02
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	function print_ajax($msg){
-		if(isset($_POST["aj_debug"])) print_a($msg);
+	function return_error(){
+		http_response_code(400);
+		header('Content-Type: text/plain; charset=UTF-8');
+		echo('func 指定が不正です。');
+		session_write_close();
+		exit;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
@@ -194,10 +180,10 @@
 	function reversiPlay($reversiPlay)
 	{
 		// *** メソッド用パラメータ確認 *** //
-		if(isset($_POST["y"]))	$param_y = $_POST["y"];
-		else					return_json('パラメータが不正です。');
-		if(isset($_POST["x"]))	$param_x = $_POST["x"];
-		else					return_json('パラメータが不正です。');
+		if(isset($_POST["y"]) && is_string($_POST["y"]) && preg_match('/\\A[0-9]{1,2}\\z/', $_POST["y"])) $param_y = (int)$_POST["y"];
+		else return_json('パラメータが不正です。');
+		if(isset($_POST["x"]) && is_string($_POST["x"]) && preg_match('/\\A[0-9]{1,2}\\z/', $_POST["x"])) $param_x = (int)$_POST["x"];
+		else return_json('パラメータが不正です。');
 		$AjUtilObj = new CAjaxUtility();
 		$AjUtilObj->setmreversiPlay($reversiPlay);
 		$res = $AjUtilObj->reversiPlay($param_y,$param_x);
@@ -241,16 +227,6 @@
 		function __destruct(){}
 
 		////////////////////////////////////////////////////////////////////////////////
-		///	@brief			Ajaxテスト
-		///	@fn				test()
-		///	@return			ありません
-		///	@author			Yuta Yoshinaga
-		///	@date			2018.03.02
-		///
-		////////////////////////////////////////////////////////////////////////////////
-		public function test(){print_ajax($_POST);}
-
-		////////////////////////////////////////////////////////////////////////////////
 		///	@brief			設定反映
 		///	@fn				setSetting($data)
 		///	@param[in]		$data		設定データ(連想配列形式)
@@ -263,24 +239,7 @@
 		{
 			global $callbacks;
 
-			$settng = new ReversiSetting();
-			$settng->setmMode($data['mMode']);
-			$settng->setmType($data['mType']);
-			$settng->setmPlayer($data['mPlayer']);
-			$settng->setmAssist($data['mAssist']);
-			$settng->setmGameSpd($data['mGameSpd']);
-			$settng->setmEndAnim($data['mEndAnim']);
-			$settng->setmMasuCntMenu($data['mMasuCntMenu']);
-			$settng->setmMasuCnt($data['mMasuCnt']);
-			$settng->setmPlayCpuInterVal($data['mPlayCpuInterVal']);
-			$settng->setmPlayDrawInterVal($data['mPlayDrawInterVal']);
-			$settng->setmEndDrawInterVal($data['mEndDrawInterVal']);
-			$settng->setmEndInterVal($data['mEndInterVal']);
-			$settng->setmTheme($data['mTheme']);
-			$settng->setmPlayerColor1($data['mPlayerColor1']);
-			$settng->setmPlayerColor2($data['mPlayerColor2']);
-			$settng->setmBackGroundColor($data['mBackGroundColor']);
-			$settng->setmBorderColor($data['mBorderColor']);
+			$settng = ReversiSetting::fromRequest($data);
 
 			$callbacks = array();
 			$this->_mreversiPlay->setmSetting($settng);

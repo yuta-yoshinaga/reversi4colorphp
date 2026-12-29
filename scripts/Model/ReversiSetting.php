@@ -134,6 +134,48 @@ class ReversiSetting
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			リクエストから設定を作成
+	///	@fn				fromRequest($data)
+	///	@param[in]		$data	リクエストデータ
+	///	@return			検証済み設定
+	///
+	////////////////////////////////////////////////////////////////////////////////
+	public static function fromRequest($data)
+	{
+		$setting = new ReversiSetting();
+		if(!is_array($data)) return $setting;
+		$integerRules = array(
+			'mMode' => array(0, 1), 'mType' => array(0, 1), 'mPlayer' => array(1, 4),
+			'mAssist' => array(0, 1), 'mGameSpd' => array(0, 2), 'mEndAnim' => array(0, 1),
+			'mMasuCntMenu' => array(1, 5), 'mMasuCnt' => array(8, 10, 12, 14, 16),
+			'mPlayCpuInterVal' => array(0, 10000), 'mPlayDrawInterVal' => array(0, 10000),
+			'mEndDrawInterVal' => array(0, 10000), 'mEndInterVal' => array(0, 10000)
+		);
+		foreach($integerRules as $key => $rule){
+			if(!array_key_exists($key, $data)) continue;
+			$value = $data[$key];
+			if(is_int($value)) $number = $value;
+			elseif(is_string($value) && preg_match('/\A(0|[1-9][0-9]{0,8})\z/', $value)) $number = (int)$value;
+			else continue;
+			$valid = $key === 'mMasuCnt' ? in_array($number, $rule, true) : $number >= $rule[0] && $number <= $rule[1];
+			if($valid) $setting->{'set'. $key}($number);
+		}
+		$stringRules = array(
+			'mTheme' => '/\A[A-Za-z0-9]{1,32}\z/',
+			'mPlayerColor1' => '/\A#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?\z/',
+			'mPlayerColor2' => '/\A#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?\z/',
+			'mPlayerColor3' => '/\A#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?\z/',
+			'mPlayerColor4' => '/\A#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?\z/',
+			'mBackGroundColor' => '/\A#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?\z/',
+			'mBorderColor' => '/\A#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?\z/'
+		);
+		foreach($stringRules as $key => $pattern){
+			if(isset($data[$key]) && is_string($data[$key]) && preg_match($pattern, $data[$key])) $setting->{'set'. $key}($data[$key]);
+		}
+		return $setting;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リセット
 	///	@fn				reset()
 	///	@return			ありません
