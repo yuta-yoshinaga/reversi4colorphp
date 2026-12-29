@@ -48,6 +48,8 @@ Use Conventional Commits: `<type>[optional scope]: <description>`.
 
 The Renovate configuration is in `renovate.json`. It configures pull requests targeting `develop` on Mondays from 00:00 to 09:00 Asia/Tokyo, for versions at least seven days old. Automatic merging is disabled.
 
+Pull request checks cannot try the "release actions" Renovate group. A push to `master` runs `release-tag.yml`, which creates the next tag (without `v`, after 1.0.5) and a GitHub Release from the Conventional Commits since the last tag.
+
 ## Skill routing
 
 - Pull request preparation and landing: `land-pr`.
