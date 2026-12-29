@@ -26,35 +26,50 @@ cp "$ROOT/.claude/skills/mutation-proof/scripts/mutate.sh" "$repo/.claude/skills
 cat > "$TMP/bin/gh" <<'GH'
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ ${GH_MODE:-} == fail ]]; then exit 7; fi
+if [[ ${GH_MODE:-} == fail || ${GH_MODE:-} == basefail ]]; then exit 7; fi
 if [[ "$1 $2" == 'pr view' ]]; then
   data='{}'
   if [[ "$*" == *headRefOid* ]]; then data="{\"headRefOid\":\"${GH_SHA:-abc123}\"}"; fi
+  if [[ "$*" == *baseRefName* ]]; then
+    if [[ ${GH_MODE:-} == baseempty ]]; then data='{"baseRefName":""}'; else data="{\"baseRefName\":\"${GH_BASE:-develop}\"}"; fi
+  fi
   if [[ "$*" == *reviews* ]]; then data='{"reviews":[{"body":"review text"}]}' ; fi
   if [[ "$*" == *comments* ]]; then data='{"comments":[]}'; fi
   jq -r "${*: -1}" <<< "$data"
 elif [[ "$1 $2" == 'pr checks' ]]; then
-  case ${GH_MODE:-green} in
-    pending) data='[{"bucket":"pending","name":"one"},{"bucket":"pass","name":"two"},{"bucket":"pass","name":"three"},{"bucket":"pass","name":"four"},{"bucket":"pass","name":"five"},{"bucket":"pass","name":"six"},{"bucket":"pass","name":"seven"}]' ;;
-    failing) data='[{"bucket":"fail","name":"broken"},{"bucket":"pass","name":"two"},{"bucket":"pass","name":"three"},{"bucket":"pass","name":"four"},{"bucket":"pass","name":"five"},{"bucket":"pass","name":"six"},{"bucket":"pass","name":"seven"}]' ;;
-    cancel) data='[{"bucket":"cancel","name":"stopped"},{"bucket":"pass","name":"two"},{"bucket":"pass","name":"three"},{"bucket":"pass","name":"four"},{"bucket":"pass","name":"five"},{"bucket":"pass","name":"six"},{"bucket":"pass","name":"seven"}]' ;;
-    six) data='[{"bucket":"pass","name":"one"},{"bucket":"pass","name":"two"},{"bucket":"pass","name":"three"},{"bucket":"pass","name":"four"},{"bucket":"pass","name":"five"},{"bucket":"pass","name":"six"}]' ;;
-    skipped) data='[{"bucket":"pass","name":"one"},{"bucket":"pass","name":"two"},{"bucket":"pass","name":"three"},{"bucket":"pass","name":"four"},{"bucket":"pass","name":"five"},{"bucket":"pass","name":"six"},{"bucket":"skipping","name":"optional"}]' ;;
-    *) data='[{"bucket":"pass","name":"one"},{"bucket":"pass","name":"two"},{"bucket":"pass","name":"three"},{"bucket":"pass","name":"four"},{"bucket":"pass","name":"five"},{"bucket":"pass","name":"six"},{"bucket":"pass","name":"seven"}]' ;;
-  esac
-  printf '%s\n' "$data"
+  count=${GH_COUNT:-8}
+  printf '['
+  for ((i=1; i<=count; i++)); do
+    (( i > 1 )) && printf ','
+    if [[ ${GH_MODE:-} == skipped && $i == "$count" ]]; then
+      printf '{"bucket":"skipping","name":"optional"}'
+    elif [[ ${GH_MODE:-} == pending && $i == 1 ]]; then
+      printf '{"bucket":"pending","name":"one"}'
+    elif [[ ${GH_MODE:-} == failing && $i == 1 ]]; then
+      printf '{"bucket":"fail","name":"broken"}'
+    elif [[ ${GH_MODE:-} == cancel && $i == 1 ]]; then
+      printf '{"bucket":"cancel","name":"stopped"}'
+    else
+      printf '{"bucket":"pass","name":"check-%s"}' "$i"
+    fi
+  done
+  printf ']\n'
 elif [[ "$1" == api ]]; then
   jq -r "${*: -1}" <<< '[{"path":"scripts/Model/Reversi.php","line":42,"user":{"login":"reviewer"}}]'
 fi
 GH
 chmod +x "$TMP/bin/gh"
 merge="$repo/.claude/skills/land-pr/scripts/merge-gate.sh"
-check 'merge gate seven checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_SHA=abc123 bash "$merge" 12 abc123
+check 'develop eight checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'develop seven checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'master seven checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'master six checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=6 GH_SHA=abc123 bash "$merge" 12 abc123
 PATH="$TMP/bin:$PATH" GH_MODE=green GH_SHA=abc123 bash "$merge" 12 abc123 >"$TMP/gate.out" 2>&1 || true
 grep -Fq '1 PR review(s)' "$TMP/gate.out" && { echo 'ok - PR review count shown'; PASS=$((PASS+1)); } || { echo 'FAIL - PR review count missing'; FAIL=$((FAIL+1)); }
 grep -Fq 'inline: scripts/Model/Reversi.php:42 reviewer' "$TMP/gate.out" && { echo 'ok - inline path and line shown'; PASS=$((PASS+1)); } || { echo 'FAIL - inline path and line missing'; FAIL=$((FAIL+1)); }
-check 'merge gate six checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=six GH_SHA=abc123 bash "$merge" 12 abc123
-check 'merge gate six pass plus one skipped blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=skipped GH_SHA=abc123 bash "$merge" 12 abc123
+check 'merge gate six pass plus one skipped blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=skipped GH_BASE=develop GH_COUNT=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'merge gate base read failure blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=basefail GH_SHA=abc123 bash "$merge" 12 abc123
+check 'merge gate empty base blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=baseempty GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate cancel blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=cancel GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate pending blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=pending GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate failing blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=failing GH_SHA=abc123 bash "$merge" 12 abc123

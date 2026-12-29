@@ -49,61 +49,99 @@ class ReversiSetting
 	// #endregion
 
 	// #region プロパティ
+	/// @brief 現在のモードを返す
 	public function getmMode(){ return $this->_mMode; }
+	/// @brief 現在のモードを設定する
 	public function setmMode($_mMode){ $this->_mMode = $_mMode; }
 
+	/// @brief 現在のタイプを返す
 	public function getmType(){ return $this->_mType; }
+	/// @brief 現在のタイプを設定する
 	public function setmType($_mType){ $this->_mType = $_mType; }
 
+	/// @brief プレイヤーの色を返す
 	public function getmPlayer(){ return $this->_mPlayer; }
+	/// @brief プレイヤーの色を設定する
 	public function setmPlayer($_mPlayer){ $this->_mPlayer = $_mPlayer; }
 
+	/// @brief アシストを返す
 	public function getmAssist(){ return $this->_mAssist; }
+	/// @brief アシストを設定する
 	public function setmAssist($_mAssist){ $this->_mAssist = $_mAssist; }
 
+	/// @brief ゲームスピードを返す
 	public function getmGameSpd(){ return $this->_mGameSpd; }
+	/// @brief ゲームスピードを設定する
 	public function setmGameSpd($_mGameSpd){ $this->_mGameSpd = $_mGameSpd; }
 
+	/// @brief ゲーム終了アニメーションを返す
 	public function getmEndAnim(){ return $this->_mEndAnim; }
+	/// @brief ゲーム終了アニメーションを設定する
 	public function setmEndAnim($_mEndAnim){ $this->_mEndAnim = $_mEndAnim; }
 
+	/// @brief マスの数を返す
 	public function getmMasuCntMenu(){ return $this->_mMasuCntMenu; }
+	/// @brief マスの数を設定する
 	public function setmMasuCntMenu($_mMasuCntMenu){ $this->_mMasuCntMenu = $_mMasuCntMenu; }
 
+	/// @brief マスの数を返す
 	public function getmMasuCnt(){ return $this->_mMasuCnt; }
+	/// @brief マスの数を設定する
 	public function setmMasuCnt($_mMasuCnt){ $this->_mMasuCnt = $_mMasuCnt; }
 
+	/// @brief CPU対戦時のインターバル(msec)を返す
 	public function getmPlayCpuInterVal(){ return $this->_mPlayCpuInterVal; }
+	/// @brief CPU対戦時のインターバル(msec)を設定する
 	public function setmPlayCpuInterVal($_mPlayCpuInterVal){ $this->_mPlayCpuInterVal = $_mPlayCpuInterVal; }
 
+	/// @brief 描画のインターバル(msec)を返す
 	public function getmPlayDrawInterVal(){ return $this->_mPlayDrawInterVal; }
+	/// @brief 描画のインターバル(msec)を設定する
 	public function setmPlayDrawInterVal($_mPlayDrawInterVal){ $this->_mPlayDrawInterVal = $_mPlayDrawInterVal; }
 
+	/// @brief 終了アニメーション描画のインターバル(msec)を返す
 	public function getmEndDrawInterVal(){ return $this->_mEndDrawInterVal; }
+	/// @brief 終了アニメーション描画のインターバル(msec)を設定する
 	public function setmEndDrawInterVal($_mEndDrawInterVal){ $this->_mEndDrawInterVal = $_mEndDrawInterVal; }
 
+	/// @brief 終了アニメーションのインターバル(msec)を返す
 	public function getmEndInterVal(){ return $this->_mEndInterVal; }
+	/// @brief 終了アニメーションのインターバル(msec)を設定する
 	public function setmEndInterVal($_mEndInterVal){ $this->_mEndInterVal = $_mEndInterVal; }
 
+	/// @brief テーマを返す
 	public function getmTheme(){ return $this->_mTheme; }
+	/// @brief テーマを設定する
 	public function setmTheme($_mTheme){ $this->_mTheme = $_mTheme; }
 
+	/// @brief プレイヤー1の色を返す
 	public function getmPlayerColor1(){ return $this->_mPlayerColor1; }
+	/// @brief プレイヤー1の色を設定する
 	public function setmPlayerColor1($_mPlayerColor1){ $this->_mPlayerColor1 = $_mPlayerColor1; }
 
+	/// @brief プレイヤー2の色を返す
 	public function getmPlayerColor2(){ return $this->_mPlayerColor2; }
+	/// @brief プレイヤー2の色を設定する
 	public function setmPlayerColor2($_mPlayerColor2){ $this->_mPlayerColor2 = $_mPlayerColor2; }
 
+	/// @brief プレイヤー3の色を返す
 	public function getmPlayerColor3(){ return $this->_mPlayerColor3; }
+	/// @brief プレイヤー3の色を設定する
 	public function setmPlayerColor3($_mPlayerColor3){ $this->_mPlayerColor3 = $_mPlayerColor3; }
 
+	/// @brief プレイヤー4の色を返す
 	public function getmPlayerColor4(){ return $this->_mPlayerColor4; }
+	/// @brief プレイヤー4の色を設定する
 	public function setmPlayerColor4($_mPlayerColor4){ $this->_mPlayerColor4 = $_mPlayerColor4; }
 
+	/// @brief 背景の色を返す
 	public function getmBackGroundColor(){ return $this->_mBackGroundColor; }
+	/// @brief 背景の色を設定する
 	public function setmBackGroundColor($_mBackGroundColor){ $this->_mBackGroundColor = $_mBackGroundColor; }
 
+	/// @brief 枠線の色を返す
 	public function getmBorderColor(){ return $this->_mBorderColor; }
+	/// @brief 枠線の色を設定する
 	public function setmBorderColor($_mBorderColor){ $this->_mBorderColor = $_mBorderColor; }
 
 	// #endregion
@@ -111,7 +149,6 @@ class ReversiSetting
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			コンストラクタ
 	///	@fn				__construct()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
 	///
@@ -124,7 +161,6 @@ class ReversiSetting
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			デストラクタ
 	///	@fn				__destruct()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
 	///
