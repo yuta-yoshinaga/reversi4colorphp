@@ -1484,7 +1484,7 @@ class Reversi
 	public function getMasuSts($y, $x)
 	{
 		$ret = -1;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) $ret = $this->_mMasuSts[$y][$x];
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) $ret = $this->_mMasuSts[$y][$x];
 		return $ret;
 	}
 
@@ -1501,7 +1501,7 @@ class Reversi
 	public function getMasuStsOld($y, $x)
 	{
 		$ret = -1;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) $ret = $this->_mMasuStsOld[$y][$x];
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) $ret = $this->_mMasuStsOld[$y][$x];
 		return $ret;
 	}
 
@@ -1519,7 +1519,7 @@ class Reversi
 	public function getMasuStsEna($color, $y, $x)
 	{
 		$ret = 0;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsEnaB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsEnaW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsEnaL[$y][$x];
@@ -1542,7 +1542,7 @@ class Reversi
 	public function getMasuStsCnt($color, $y, $x)
 	{
 		$ret = -1;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsCntB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsCntW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsCntL[$y][$x];
@@ -1746,7 +1746,7 @@ class Reversi
 	public function getPassEna($color, $y, $x)
 	{
 		$ret = 0;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsPassB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsPassW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsPassL[$y][$x];
@@ -1802,7 +1802,7 @@ class Reversi
 	public function getPointAnz($color, $y, $x)
 	{
 		$ret = NULL;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsAnzB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsAnzW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsAnzL[$y][$x];
@@ -1855,7 +1855,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == 0 && $x == ($this->_mMasuCnt - 2)) {
-			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($y, $loop) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($y, $loop) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($y, $loop) != $color) && ($this->getMasuSts($y, $loop) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1879,7 +1879,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == 0) {
-			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($loop, $x) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $x) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $x) != $color) && ($this->getMasuSts($loop, $x) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1895,7 +1895,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == 1) {
-			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop-- , $loop2++) {
+			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop-- , $loop2++) {
 				if ($this->getMasuSts($loop, $loop2) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $loop2) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $loop2) != $color) && ($this->getMasuSts($loop, $loop2) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1903,7 +1903,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == ($this->_mMasuCnt - 1)) {
-			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($loop, $x) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $x) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $x) != $color) && ($this->getMasuSts($loop, $x) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1911,7 +1911,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 1) && $x == ($this->_mMasuCnt - 2)) {
-			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($y, $loop) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($y, $loop) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($y, $loop) != $color) && ($this->getMasuSts($y, $loop) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1919,7 +1919,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == ($this->_mMasuCnt - 2)) {
-			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop-- , $loop2--) {
+			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop-- , $loop2--) {
 				if ($this->getMasuSts($loop, $loop2) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $loop2) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $loop2) != $color) && ($this->getMasuSts($loop, $loop2) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;

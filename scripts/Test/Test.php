@@ -52,6 +52,10 @@ require_once("TestSettingRequest.php");
 $testObj1 = new TestSettingRequest();
 $testObj1->test_run();
 
+require_once("TestGameFlow.php");
+$testObj1 = new TestGameFlow();
+$testObj1->test_run();
+
 $time_end = microtime(true);								// 処理時間計測終了
 $time = $time_end - $time_start;							// 処理時間を求める
 

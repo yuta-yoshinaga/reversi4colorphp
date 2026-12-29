@@ -147,7 +147,7 @@ class ReversiSetting
 		$integerRules = array(
 			'mMode' => array(0, 1), 'mType' => array(0, 1), 'mPlayer' => array(1, 4),
 			'mAssist' => array(0, 1), 'mGameSpd' => array(0, 2), 'mEndAnim' => array(0, 1),
-			'mMasuCntMenu' => array(1, 5), 'mMasuCnt' => array(8, 10, 12, 14, 16),
+			'mMasuCntMenu' => array(0, 5), 'mMasuCnt' => array(6, 8, 10, 12, 14, 16),
 			'mPlayCpuInterVal' => array(0, 10000), 'mPlayDrawInterVal' => array(0, 10000),
 			'mEndDrawInterVal' => array(0, 10000), 'mEndInterVal' => array(0, 10000)
 		);

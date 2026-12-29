@@ -80,7 +80,7 @@ class TestSettingRequest
 			array("an unknown key", array("mOther" => 1, 0 => 1), array()),
 		);
 		// 項目, 受け付ける値, 受け付けない値
-		$sizes = array(8, 10, 12, 14, 16);
+		$sizes = array(6, 8, 10, 12, 14, 16);
 		$interval = array(array(0, 1, 9999, 10000), array(-1, 10001, "1e3", ""));
 		$rules = array(
 			"mMode" => array(array(0, 1), array(-1, 2)),
@@ -89,8 +89,8 @@ class TestSettingRequest
 			"mAssist" => array(array(0, 1), array(-1, 2)),
 			"mGameSpd" => array(array(0, 1, 2), array(-1, 3)),
 			"mEndAnim" => array(array(0, 1), array(-1, 2)),
-			"mMasuCntMenu" => array(array(1, 2, 3, 4, 5), array(0, 6)),
-			"mMasuCnt" => array($sizes, array(0, 1, 6, 7, 9, 11, 15, 17, 18, 20, 1000, -8, "8abc", " 8", "8\n", "08x", "")),
+			"mMasuCntMenu" => array(array(0, 1, 2, 3, 4, 5), array(-1, 6)),
+			"mMasuCnt" => array($sizes, array(0, 1, 5, 7, 9, 11, 15, 17, 18, 20, 1000, -8, "8abc", " 8", "8\n", "08x", "")),
 			"mPlayCpuInterVal" => $interval, "mPlayDrawInterVal" => $interval, "mEndDrawInterVal" => $interval, "mEndInterVal" => $interval,
 			"mTheme" => array(array("Cosmo", "Yeti"), array("", "../x", "a b", "Yeti\n", "<script>", str_repeat("a", 33))),
 		);
