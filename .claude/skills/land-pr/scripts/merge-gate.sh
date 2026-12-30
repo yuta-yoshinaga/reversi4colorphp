@@ -5,15 +5,19 @@ expected=${2:-$(git rev-parse HEAD 2>/dev/null)}
 fail=0
 say() { printf '  %-6s %s\n' "$1" "$2"; }
 echo "merge gate: PR #$pr"
+if ! base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName 2>/dev/null) || [ -z "$base" ]; then
+  say FAIL 'cannot read PR base branch'; echo 'VERDICT: BLOCKED'; exit 1
+fi
+if [ "$base" = master ]; then floor=8; else floor=9; fi
 if ! head=$(gh pr view "$pr" --json headRefOid --jq .headRefOid 2>/dev/null); then
   say FAIL 'cannot read PR head (gh command failed)'; exit 1
 fi
 # A push can return the previous commit's green checks briefly; require the exact head.
 if [ -n "$head" ] && [ "$head" = "$expected" ]; then say ok "head matches ($head)"; else say FAIL "PR head '$head' != expected '$expected'"; fail=1; fi
-if ! checks=$(gh pr checks "$pr" --json bucket,name 2>/dev/null); then
+if ! checks=$(gh pr checks "$pr" --json bucket,name,event 2>/dev/null); then
   say FAIL 'cannot read checks (gh command failed)'; echo 'VERDICT: BLOCKED'; exit 1
 fi
-if ! parsed=$(printf '%s' "$checks" | python3 -I -c 'import json,sys; c=json.load(sys.stdin); print(sum(x.get("bucket")=="pending" for x in c)); print(", ".join(x.get("name","") for x in c if x.get("bucket") not in ("pass","skipping","pending"))); print(sum(x.get("bucket")!="skipping" for x in c))' 2>/dev/null); then
+if ! parsed=$(printf '%s' "$checks" | python3 -I -c 'import json,sys; c=json.load(sys.stdin); print(sum(x.get("bucket")=="pending" for x in c)); print(", ".join(x.get("name","") for x in c if x.get("bucket") not in ("pass","skipping","pending"))); print(sum(x.get("bucket")!="skipping" and x.get("event")!="push" for x in c))' 2>/dev/null); then
   say FAIL 'cannot parse checks returned by gh'; echo 'VERDICT: BLOCKED'; exit 1
 fi
 pending=$(printf '%s\n' "$parsed" | sed -n '1p')
@@ -21,8 +25,11 @@ failing=$(printf '%s\n' "$parsed" | sed -n '2p')
 total=$(printf '%s\n' "$parsed" | sed -n '3p')
 if [ "$pending" = 0 ]; then say ok "no pending checks ($total total)"; else say FAIL "$pending check(s) pending -- wait for them to finish"; fail=1; fi
 if [ -z "$failing" ]; then say ok 'no failing, cancelled, or unknown checks'; else say FAIL "failing/cancelled/unknown: $failing"; fail=1; fi
-# Skipped jobs verified nothing, so they do not count.
-if [ "$total" -ge 7 ] 2>/dev/null; then say ok "check count meets floor ($total >= 7)"; else say FAIL "only $total checks reported (need at least 7) -- an empty or incomplete list is not proof of green"; fail=1; fi
+# A pull request to develop reports nine checks: Container, Hook Tests, Shared Page, PHP 8.4, PHP 8.5,
+# Build API Docs, and the CodeQL javascript-typescript, actions, and combined results. One to master has no Build API Docs.
+# Skipped jobs verified nothing (Deploy API Docs is always skipped on a PR), so they do not count. Neither do
+# the checks of a push to develop, which gh also lists for a pull request from develop to master.
+if [ "$total" -ge "$floor" ] 2>/dev/null; then say ok "check count meets floor ($total >= $floor for $base)"; else say FAIL "only $total checks reported (need at least $floor for $base) -- an empty or incomplete list is not proof of green"; fail=1; fi
 # An empty array satisfies the all-green check above; review text still needs a human read.
 if ! comments=$(gh pr view "$pr" --json comments --jq '[.comments[]]|length' 2>/dev/null); then say FAIL 'cannot retrieve review comments'; fail=1; else say note "$comments review comment(s) -- read them all"; fi
 # Review bodies can contain findings even when the review state is not blocking.

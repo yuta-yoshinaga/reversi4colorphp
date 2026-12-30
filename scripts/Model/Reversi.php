@@ -67,106 +67,174 @@ class Reversi
 	// #endregion
 
 	// #region プロパティ
+	/// @brief マスの状態を返す
 	public function getmMasuSts(){ return $this->_mMasuSts; }
+	/// @brief マスの状態を設定する
 	public function setmMasuSts($_mMasuSts){ $this->_mMasuSts = $_mMasuSts; }
 
+	/// @brief 以前のマスの状態を返す
 	public function getmMasuStsOld(){ return $this->_mMasuStsOld; }
+	/// @brief 以前のマスの状態を設定する
 	public function setmMasuStsOld($_mMasuStsOld){ $this->_mMasuStsOld = $_mMasuStsOld; }
 
+	/// @brief 黒の置ける場所を返す
 	public function getmMasuStsEnaB(){ return $this->_mMasuStsEnaB; }
+	/// @brief 黒の置ける場所を設定する
 	public function setmMasuStsEnaB($_mMasuStsEnaB){ $this->_mMasuStsEnaB = $_mMasuStsEnaB; }
 
+	/// @brief 黒の獲得コマ数を返す
 	public function getmMasuStsCntB(){ return $this->_mMasuStsCntB; }
+	/// @brief 黒の獲得コマ数を設定する
 	public function setmMasuStsCntB($_mMasuStsCntB){ $this->_mMasuStsCntB = $_mMasuStsCntB; }
 
+	/// @brief 黒が相手をパスさせる場所を返す
 	public function getmMasuStsPassB(){ return $this->_mMasuStsPassB; }
+	/// @brief 黒が相手をパスさせる場所を設定する
 	public function setmMasuStsPassB($_mMasuStsPassB){ $this->_mMasuStsPassB = $_mMasuStsPassB; }
 
+	/// @brief 黒がその場所に置いた場合の解析結果を返す
 	public function getmMasuStsAnzB(){ return $this->_mMasuStsAnzB; }
+	/// @brief 黒がその場所に置いた場合の解析結果を設定する
 	public function setmMasuStsAnzB($_mMasuStsAnzB){ $this->_mMasuStsAnzB = $_mMasuStsAnzB; }
 
+	/// @brief 黒の置ける場所座標一覧を返す
 	public function getmMasuPointB(){ return $this->_mMasuPointB; }
+	/// @brief 黒の置ける場所座標一覧を設定する
 	public function setmMasuPointB($_mMasuPointB){ $this->_mMasuPointB = $_mMasuPointB; }
 
+	/// @brief 黒の置ける場所座標一覧数を返す
 	public function getmMasuPointCntB(){ return $this->_mMasuPointCntB; }
+	/// @brief 黒の置ける場所座標一覧数を設定する
 	public function setmMasuPointCntB($_mMasuPointCntB){ $this->_mMasuPointCntB = $_mMasuPointCntB; }
 
+	/// @brief 黒コマ数を返す
 	public function getmMasuBetCntB(){ return $this->_mMasuBetCntB; }
+	/// @brief 黒コマ数を設定する
 	public function setmMasuBetCntB($_mMasuBetCntB){ $this->_mMasuBetCntB = $_mMasuBetCntB; }
 
+	/// @brief 白の置ける場所を返す
 	public function getmMasuStsEnaW(){ return $this->_mMasuStsEnaW; }
+	/// @brief 白の置ける場所を設定する
 	public function setmMasuStsEnaW($_mMasuStsEnaW){ $this->_mMasuStsEnaW = $_mMasuStsEnaW; }
 
+	/// @brief 白の獲得コマ数を返す
 	public function getmMasuStsCntW(){ return $this->_mMasuStsCntW; }
+	/// @brief 白の獲得コマ数を設定する
 	public function setmMasuStsCntW($_mMasuStsCntW){ $this->_mMasuStsCntW = $_mMasuStsCntW; }
 
+	/// @brief 白が相手をパスさせる場所を返す
 	public function getmMasuStsPassW(){ return $this->_mMasuStsPassW; }
+	/// @brief 白が相手をパスさせる場所を設定する
 	public function setmMasuStsPassW($_mMasuStsPassW){ $this->_mMasuStsPassW = $_mMasuStsPassW; }
 
+	/// @brief 白がその場所に置いた場合の解析結果を返す
 	public function getmMasuStsAnzW(){ return $this->_mMasuStsAnzW; }
+	/// @brief 白がその場所に置いた場合の解析結果を設定する
 	public function setmMasuStsAnzW($_mMasuStsAnzW){ $this->_mMasuStsAnzW = $_mMasuStsAnzW; }
 
+	/// @brief 白の置ける場所座標一覧を返す
 	public function getmMasuPointW(){ return $this->_mMasuPointW; }
+	/// @brief 白の置ける場所座標一覧を設定する
 	public function setmMasuPointW($_mMasuPointW){ $this->_mMasuPointW = $_mMasuPointW; }
 
+	/// @brief 白の置ける場所座標一覧数を返す
 	public function getmMasuPointCntW(){ return $this->_mMasuPointCntW; }
+	/// @brief 白の置ける場所座標一覧数を設定する
 	public function setmMasuPointCntW($_mMasuPointCntW){ $this->_mMasuPointCntW = $_mMasuPointCntW; }
 
+	/// @brief 白コマ数を返す
 	public function getmMasuBetCntW(){ return $this->_mMasuBetCntW; }
+	/// @brief 白コマ数を設定する
 	public function setmMasuBetCntW($_mMasuBetCntW){ $this->_mMasuBetCntW = $_mMasuBetCntW; }
 
+	/// @brief 青の置ける場所を返す
 	public function getmMasuStsEnaL(){ return $this->_mMasuStsEnaL; }
+	/// @brief 青の置ける場所を設定する
 	public function setmMasuStsEnaL($_mMasuStsEnaL){ $this->_mMasuStsEnaL = $_mMasuStsEnaL; }
 
+	/// @brief 青の獲得コマ数を返す
 	public function getmMasuStsCntL(){ return $this->_mMasuStsCntL; }
+	/// @brief 青の獲得コマ数を設定する
 	public function setmMasuStsCntL($_mMasuStsCntL){ $this->_mMasuStsCntL = $_mMasuStsCntL; }
 
+	/// @brief 青が相手をパスさせる場所を返す
 	public function getmMasuStsPassL(){ return $this->_mMasuStsPassL; }
+	/// @brief 青が相手をパスさせる場所を設定する
 	public function setmMasuStsPassL($_mMasuStsPassL){ $this->_mMasuStsPassL = $_mMasuStsPassL; }
 
+	/// @brief 青がその場所に置いた場合の解析結果を返す
 	public function getmMasuStsAnzL(){ return $this->_mMasuStsAnzL; }
+	/// @brief 青がその場所に置いた場合の解析結果を設定する
 	public function setmMasuStsAnzL($_mMasuStsAnzL){ $this->_mMasuStsAnzL = $_mMasuStsAnzL; }
 
+	/// @brief 青の置ける場所座標一覧を返す
 	public function getmMasuPointL(){ return $this->_mMasuPointL; }
+	/// @brief 青の置ける場所座標一覧を設定する
 	public function setmMasuPointL($_mMasuPointL){ $this->_mMasuPointL = $_mMasuPointL; }
 
+	/// @brief 青の置ける場所座標一覧数を返す
 	public function getmMasuPointCntL(){ return $this->_mMasuPointCntL; }
+	/// @brief 青の置ける場所座標一覧数を設定する
 	public function setmMasuPointCntL($_mMasuPointCntL){ $this->_mMasuPointCntL = $_mMasuPointCntL; }
 
+	/// @brief 青コマ数を返す
 	public function getmMasuBetCntL(){ return $this->_mMasuBetCntL; }
+	/// @brief 青コマ数を設定する
 	public function setmMasuBetCntL($_mMasuBetCntL){ $this->_mMasuBetCntL = $_mMasuBetCntL; }
 
+	/// @brief 赤の置ける場所を返す
 	public function getmMasuStsEnaR(){ return $this->_mMasuStsEnaR; }
+	/// @brief 赤の置ける場所を設定する
 	public function setmMasuStsEnaR($_mMasuStsEnaR){ $this->_mMasuStsEnaR = $_mMasuStsEnaR; }
 
+	/// @brief 赤の獲得コマ数を返す
 	public function getmMasuStsCntR(){ return $this->_mMasuStsCntR; }
+	/// @brief 赤の獲得コマ数を設定する
 	public function setmMasuStsCntR($_mMasuStsCntR){ $this->_mMasuStsCntR = $_mMasuStsCntR; }
 
+	/// @brief 赤が相手をパスさせる場所を返す
 	public function getmMasuStsPassR(){ return $this->_mMasuStsPassR; }
+	/// @brief 赤が相手をパスさせる場所を設定する
 	public function setmMasuStsPassR($_mMasuStsPassR){ $this->_mMasuStsPassR = $_mMasuStsPassR; }
 
+	/// @brief 赤がその場所に置いた場合の解析結果を返す
 	public function getmMasuStsAnzR(){ return $this->_mMasuStsAnzR; }
+	/// @brief 赤がその場所に置いた場合の解析結果を設定する
 	public function setmMasuStsAnzR($_mMasuStsAnzR){ $this->_mMasuStsAnzR = $_mMasuStsAnzR; }
 
+	/// @brief 赤の置ける場所座標一覧を返す
 	public function getmMasuPointR(){ return $this->_mMasuPointR; }
+	/// @brief 赤の置ける場所座標一覧を設定する
 	public function setmMasuPointR($_mMasuPointR){ $this->_mMasuPointR = $_mMasuPointR; }
 
+	/// @brief 赤の置ける場所座標一覧数を返す
 	public function getmMasuPointCntR(){ return $this->_mMasuPointCntR; }
+	/// @brief 赤の置ける場所座標一覧数を設定する
 	public function setmMasuPointCntR($_mMasuPointCntR){ $this->_mMasuPointCntR = $_mMasuPointCntR; }
 
+	/// @brief 赤コマ数を返す
 	public function getmMasuBetCntR(){ return $this->_mMasuBetCntR; }
+	/// @brief 赤コマ数を設定する
 	public function setmMasuBetCntR($_mMasuBetCntR){ $this->_mMasuBetCntR = $_mMasuBetCntR; }
 
+	/// @brief 縦横マス数を返す
 	public function getmMasuCnt(){ return $this->_mMasuCnt; }
+	/// @brief 縦横マス数を設定する
 	public function setmMasuCnt($_mMasuCnt){ $this->_mMasuCnt = $_mMasuCnt; }
 
+	/// @brief 縦横マス最大数を返す
 	public function getmMasuCntMax(){ return $this->_mMasuCntMax; }
+	/// @brief 縦横マス最大数を設定する
 	public function setmMasuCntMax($_mMasuCntMax){ $this->_mMasuCntMax = $_mMasuCntMax; }
 
+	/// @brief 履歴現在位置を返す
 	public function getmMasuHistCur(){ return $this->_mMasuHistCur; }
+	/// @brief 履歴現在位置を設定する
 	public function setmMasuHistCur($_mMasuHistCur){ $this->_mMasuHistCur = $_mMasuHistCur; }
 
+	/// @brief 履歴を返す
 	public function getmMasuHist(){ return $this->_mMasuHist; }
+	/// @brief 履歴を設定する
 	public function setmMasuHist($_mMasuHist){ $this->_mMasuHist = $_mMasuHist; }
 	// #endregion
 
@@ -175,7 +243,6 @@ class Reversi
 	///	@fn				__construct($masuCnt, $masuMax)
 	///	@param[in]		$masuCnt		縦横マス数
 	///	@param[in]		$masuMax		縦横マス最大数
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
 	///
@@ -286,7 +353,6 @@ class Reversi
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			デストラクタ
 	///	@fn				__destruct()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
 	///
@@ -1484,15 +1550,15 @@ class Reversi
 	public function getMasuSts($y, $x)
 	{
 		$ret = -1;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) $ret = $this->_mMasuSts[$y][$x];
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) $ret = $this->_mMasuSts[$y][$x];
 		return $ret;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			以前のマスステータスを取得
 	///	@fn				getMasuStsOld($y, $x)
-	///	@param[in]		y			取得するマスのY座標
-	///	@param[in]		x			取得するマスのX座標
+	///	@param[in]		$y			取得するマスのY座標
+	///	@param[in]		$x			取得するマスのX座標
 	///	@return			-1 : 失敗 それ以外 : マスステータス
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
@@ -1501,7 +1567,7 @@ class Reversi
 	public function getMasuStsOld($y, $x)
 	{
 		$ret = -1;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) $ret = $this->_mMasuStsOld[$y][$x];
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) $ret = $this->_mMasuStsOld[$y][$x];
 		return $ret;
 	}
 
@@ -1519,7 +1585,7 @@ class Reversi
 	public function getMasuStsEna($color, $y, $x)
 	{
 		$ret = 0;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsEnaB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsEnaW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsEnaL[$y][$x];
@@ -1542,7 +1608,7 @@ class Reversi
 	public function getMasuStsCnt($color, $y, $x)
 	{
 		$ret = -1;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsCntB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsCntW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsCntL[$y][$x];
@@ -1746,7 +1812,7 @@ class Reversi
 	public function getPassEna($color, $y, $x)
 	{
 		$ret = 0;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsPassB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsPassW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsPassL[$y][$x];
@@ -1802,7 +1868,7 @@ class Reversi
 	public function getPointAnz($color, $y, $x)
 	{
 		$ret = NULL;
-		if ($this->checkPara($y, 0, $this->_mMasuCnt) == 0 && $this->checkPara($x, 0, $this->_mMasuCnt) == 0) {
+		if ($this->checkPara($y, 0, ($this->_mMasuCnt - 1)) == 0 && $this->checkPara($x, 0, ($this->_mMasuCnt - 1)) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuStsAnzB[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuStsAnzW[$y][$x];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuStsAnzL[$y][$x];
@@ -1855,7 +1921,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == 0 && $x == ($this->_mMasuCnt - 2)) {
-			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($y, $loop) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($y, $loop) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($y, $loop) != $color) && ($this->getMasuSts($y, $loop) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1879,7 +1945,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == 0) {
-			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($loop, $x) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $x) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $x) != $color) && ($this->getMasuSts($loop, $x) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1895,7 +1961,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == 1) {
-			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop-- , $loop2++) {
+			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop-- , $loop2++) {
 				if ($this->getMasuSts($loop, $loop2) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $loop2) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $loop2) != $color) && ($this->getMasuSts($loop, $loop2) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1903,7 +1969,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == ($this->_mMasuCnt - 1)) {
-			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $y, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($loop, $x) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $x) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $x) != $color) && ($this->getMasuSts($loop, $x) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1911,7 +1977,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 1) && $x == ($this->_mMasuCnt - 2)) {
-			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop--) {
+			for ($loop = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop--) {
 				if ($this->getMasuSts($y, $loop) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($y, $loop) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($y, $loop) != $color) && ($this->getMasuSts($y, $loop) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;
@@ -1919,7 +1985,7 @@ class Reversi
 			if (($flg1 == 1) && ($flg2 == 0)) $style = 1;
 		}
 		if ($y == ($this->_mMasuCnt - 2) && $x == ($this->_mMasuCnt - 2)) {
-			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop > 0; $loop-- , $loop2--) {
+			for ($loop = $y, $loop2 = $x, $flg1 = 0, $flg2 = 0; $loop >= 0; $loop-- , $loop2--) {
 				if ($this->getMasuSts($loop, $loop2) == $color) $flg1 = 1;
 				if ($flg1 == 1 && $this->getMasuSts($loop, $loop2) == ReversiConst::$REVERSI_STS_NONE) break;
 				if (($flg1 == 1) && ($this->getMasuSts($loop, $loop2) != $color) && ($this->getMasuSts($loop, $loop2) != ReversiConst::$REVERSI_STS_NONE)) $flg2 = 1;

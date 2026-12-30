@@ -25,6 +25,14 @@
         "github-actions"
       ],
       "groupName": "github-actions"
+    },
+    {
+      "description": "Release tags cannot be checked in pull requests",
+      "matchFileNames": [
+        ".github/workflows/release-tag.yml"
+      ],
+      "groupName": "release actions",
+      "groupSlug": "release-actions"
     }
   ]
 }
