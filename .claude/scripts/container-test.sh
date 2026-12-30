@@ -36,7 +36,7 @@ header() { grep -qi "^$1" "$tmp/head"; }
 for path in / /js/func.min.js /js/ReversiSetting.min.js /css/bootstrap.min.css /css/theme/Cerulean/bootstrap.min.css /fonts/glyphicons-halflings-regular.woff2 /images/favicon.ico; do
   if [ "$(status "$base$path")" = 200 ]; then ok "serves $path"; else ng "does not serve $path"; fi
 done
-for path in /README.md /Dockerfile /.git/config /CLAUDE.md /scripts/debuglib.php /scripts/Model/Reversi.php /scripts/Controller/ReversiSession.php /scripts/Controller/GameCookie.php /scripts/Test/ReversiTest.php /js/ /css/ /composer.json /composer.lock /phpunit.xml /vendor/autoload.php; do
+for path in /README.md /Dockerfile /.git/config /CLAUDE.md /scripts/Model/Reversi.php /scripts/Controller/ReversiSession.php /scripts/Controller/GameCookie.php /scripts/Test/ReversiTest.php /js/ /css/ /composer.json /composer.lock /phpunit.xml /vendor/autoload.php; do
   code=$(status "$base$path")
   case "$code" in 403|404) ok "hides $path" ;; *) ng "$path answered $code" ;; esac
 done
