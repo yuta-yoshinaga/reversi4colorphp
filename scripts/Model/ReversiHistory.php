@@ -32,17 +32,20 @@ class ReversiHistory
 	// #endregion
 
 	// #region プロパティ
+	/// @brief ポイントを返す
 	public function getPoint(){ return $this->_point; }
+	/// @brief ポイントを設定する
 	public function setPoint($_point){ $this->_point = $_point; }
 
+	/// @brief 色を返す
 	public function getColor(){ return $this->_color; }
+	/// @brief 色を設定する
 	public function setColor($_color){ $this->_color = $_color; }
 	// #endregion
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			コンストラクタ
 	///	@fn				__construct()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
 	///
@@ -56,7 +59,6 @@ class ReversiHistory
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			デストラクタ
 	///	@fn				__destruct()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.03.02
 	///

@@ -1,0 +1,203 @@
+<?php
+
+////////////////////////////////////////////////////////////////////////////////
+///	@file			LayersTest.php
+///	@brief			依存の向きのテスト実装ファイル
+////////////////////////////////////////////////////////////////////////////////
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+////////////////////////////////////////////////////////////////////////////////
+///	@class			LayersTest
+///	@brief			ルールと対局の操作が HTTP やセッションに触れないことを確かめる
+////////////////////////////////////////////////////////////////////////////////
+final class LayersTest extends TestCase
+{
+	private const SUPERGLOBALS = array('$_SESSION', '$_POST', '$_GET', '$_REQUEST', '$_COOKIE', '$_SERVER', '$_FILES', '$_ENV', '$GLOBALS');
+	private const HTTP_FUNCTIONS = array('header', 'http_response_code', 'setcookie', 'setrawcookie');
+
+	/// Controller の各ファイルが読み込んでよいファイル。ここに無いファイルは違反になる。
+	private const CONTROLLER_REQUIRES = array(
+		'index.php' => array('RequestOrigin.php', 'ReversiSession.php', 'ReversiWebController.php'),
+		'RequestOrigin.php' => array(),
+		'ReversiSession.php' => array('../Model/ReversiPlay.php', 'GameCookie.php'),
+		'GameCookie.php' => array('../Model/ReversiPlay.php'),
+		'ReversiWebController.php' => array('../Model/ReversiSetting.php', '../Model/ReversiPlay.php', 'ReversiInteractor.php', 'ReversiJsonPresenter.php'),
+		'ReversiJsonPresenter.php' => array('ReversiOutput.php'),
+		'ReversiInteractor.php' => array('../Model/ReversiPlay.php', 'ReversiOutput.php'),
+		'ReversiOutput.php' => array(),
+	);
+
+	/// 名前を出してはいけないクラス。読み込まずに使っても検出する。
+	private const FORBIDDEN_NAMES = array(
+		'Model' => array('ReversiOutput', 'ReversiInteractor', 'ReversiJsonPresenter', 'ReversiSession', 'ReversiWebController'),
+		'ReversiOutput.php' => array('ReversiInteractor', 'ReversiJsonPresenter', 'ReversiSession', 'ReversiWebController'),
+		'ReversiInteractor.php' => array('ReversiJsonPresenter', 'ReversiSession', 'ReversiWebController'),
+		'ReversiJsonPresenter.php' => array('ReversiInteractor', 'ReversiSession', 'ReversiWebController'),
+		'ReversiWebController.php' => array('ReversiSession', 'GameCookie'),
+		'GameCookie.php' => array('ReversiSession', 'ReversiWebController', 'ReversiInteractor', 'ReversiJsonPresenter', 'ReversiOutput'),
+		'RequestOrigin.php' => array('ReversiSession', 'ReversiWebController', 'ReversiInteractor', 'ReversiJsonPresenter', 'ReversiOutput'),
+	);
+
+	/// 検査用の入力例を返す。
+	public static function ruleCases(): array
+	{
+		return array(
+			'superglobal' => array('outside', '<?php $x = $_POST["a"];', array('$_POST')),
+			'superglobal in a string' => array('outside', '<?php $x = "a {$_GET["b"]}";', array('$_GET')),
+			'global statement' => array('outside', '<?php function f() { global $x; }', array('global')),
+			'echo' => array('outside', '<?php echo 1;', array('echo')),
+			'print' => array('outside', '<?php print 1;', array('print')),
+			'exit' => array('outside', '<?php exit;', array('exit')),
+			'text outside PHP' => array('outside', '<?php ?>text', array('inline text')),
+			'header call' => array('outside', '<?php header("A: b");', array('header()')),
+			'header call in upper case' => array('outside', '<?php HEADER ("A: b");', array('header()')),
+			'session call' => array('outside', '<?php session_start();', array('session_start()')),
+			'ignores comments, strings and methods' => array('outside', "<?php // \$_POST echo header()\n\$x = 'echo header() \$_SESSION'; \$y->header(1); \$header = 2;\n?>\n", array()),
+			'finds require' => array('requires', '<?php require_once("../a.php"); include "b.php"; // require "c.php"', array('../a.php', 'b.php')),
+			'finds a computed require' => array('requires', '<?php require_once(__DIR__ . "/a.php");', array('(computed)')),
+			'finds a class name' => array('names', '<?php $x = new ReversiSession(); // ReversiOutput', array('ReversiSession')),
+		);
+	}
+
+	/// 検査規則が各入力例を期待どおり判定することを確認する。
+	#[DataProvider('ruleCases')]
+	public function testRules(string $kind, string $source, array $expected): void
+	{
+		if ($kind === 'outside') {
+			self::assertSame($expected, $this->findOutsideAccess($source));
+		} else if ($kind === 'requires') {
+			self::assertSame($expected, $this->findRequires($source));
+		} else {
+			self::assertSame($expected, $this->findNames($source, array('ReversiSession', 'ReversiOutput')));
+		}
+	}
+
+	/// 実際の Model と Controller の依存関係を確認する。
+	public function testSources(): void
+	{
+		$models = $this->readSources('../Model/');
+		$controllers = $this->readSources('../Controller/');
+		self::assertSame(true, isset($models['Reversi.php'], $models['ReversiPlay.php']));
+		self::assertSame($this->sorted(array_keys(self::CONTROLLER_REQUIRES)), $this->sorted(array_keys($controllers)));
+
+		foreach ($models as $file => $source) {
+			self::assertSame(array(), array_values(array_diff($this->findRequires($source), array_keys($models))), "Model/$file reads only other models");
+			self::assertSame(array(), $this->findOutsideAccess($source), "Model/$file has no outside access");
+			self::assertSame(array(), $this->findNames($source, self::FORBIDDEN_NAMES['Model']), "Model/$file does not know the controller");
+		}
+		foreach ($controllers as $file => $source) {
+			$allowed = isset(self::CONTROLLER_REQUIRES[$file]) ? self::CONTROLLER_REQUIRES[$file] : array();
+			self::assertSame($this->sorted($allowed), $this->sorted($this->findRequires($source)), "Controller/$file reads the expected files");
+			if (isset(self::FORBIDDEN_NAMES[$file])) {
+				self::assertSame(array(), $this->findNames($source, self::FORBIDDEN_NAMES[$file]), "Controller/$file does not know the outer classes");
+			}
+			if ($file === 'index.php') {
+				$expected = array('$_POST', '$_SERVER', 'echo', 'exit', 'header()', 'http_response_code()');
+			} else if ($file === 'ReversiSession.php') {
+				$expected = array('$_COOKIE', '$_SERVER', '$_SESSION', 'session_get_cookie_params()', 'session_set_cookie_params()', 'session_start()', 'session_write_close()', 'setcookie()');
+			} else {
+				$expected = array();
+			}
+			self::assertSame($expected, $this->findOutsideAccess($source), "Controller/$file has only the expected outside access");
+		}
+	}
+
+	/// HTTP、セッション、出力に触れている箇所を、重複なしの名前順で返す。
+	private function findOutsideAccess($source): array
+	{
+		$found = array();
+		$tokens = $this->codeTokens($source);
+		foreach ($tokens as $i => $token) {
+			list($id, $text) = $token;
+			if ($id === T_VARIABLE && in_array($text, self::SUPERGLOBALS, true)) {
+				$found[] = $text;
+			} else if ($id === T_INLINE_HTML && trim($text) !== '') {
+				$found[] = 'inline text';
+			} else if (in_array($id, array(T_ECHO, T_OPEN_TAG_WITH_ECHO), true)) {
+				$found[] = 'echo';
+			} else if ($id === T_PRINT) {
+				$found[] = 'print';
+			} else if ($id === T_EXIT) {
+				$found[] = 'exit';
+			} else if ($id === T_GLOBAL) {
+				$found[] = 'global';
+			} else if ($this->isFunctionCall($tokens, $i)) {
+				$name = strtolower(ltrim($text, '\\'));
+				if (in_array($name, self::HTTP_FUNCTIONS, true) || strpos($name, 'session_') === 0) {
+					$found[] = $name . '()';
+				}
+			}
+		}
+		return $this->sorted(array_unique($found));
+	}
+
+	/// 関数の呼び出しか。メソッドの呼び出しと関数の定義は含めない。
+	private function isFunctionCall($tokens, $i): bool
+	{
+		if (!in_array($tokens[$i][0], array(T_STRING, T_NAME_FULLY_QUALIFIED), true)) return false;
+		if (!isset($tokens[$i + 1]) || $tokens[$i + 1][1] !== '(') return false;
+		$before = ($i > 0) ? $tokens[$i - 1][0] : NULL;
+		return !in_array($before, array(T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_NEW), true);
+	}
+
+	/// 読み込んでいるファイルを返す。文字列だけで書かれていなければ (computed) とする。
+	private function findRequires($source): array
+	{
+		$found = array();
+		$tokens = $this->codeTokens($source);
+		foreach ($tokens as $i => $token) {
+			if (!in_array($token[0], array(T_REQUIRE, T_REQUIRE_ONCE, T_INCLUDE, T_INCLUDE_ONCE), true)) continue;
+			$path = array();
+			for ($j = $i + 1; isset($tokens[$j]) && $tokens[$j][1] !== ';'; $j++) {
+				if ($tokens[$j][1] !== '(' && $tokens[$j][1] !== ')') $path[] = $tokens[$j];
+			}
+			$literal = (count($path) === 1 && $path[0][0] === T_CONSTANT_ENCAPSED_STRING);
+			$found[] = $literal ? substr($path[0][1], 1, -1) : '(computed)';
+		}
+		return $found;
+	}
+
+	/// ソースに出てくるクラス名のうち、$names にあるものを返す。
+	private function findNames($source, $names): array
+	{
+		$found = array();
+		foreach ($this->codeTokens($source) as $token) {
+			$name = ltrim($token[1], '\\');
+			if (in_array($token[0], array(T_STRING, T_NAME_FULLY_QUALIFIED), true) && in_array($name, $names, true)) $found[] = $name;
+		}
+		return $this->sorted(array_unique($found));
+	}
+
+	/// コメントと空白を除いたトークンを、すべて array(種類, 文字列) にして返す。
+	private function codeTokens($source): array
+	{
+		$tokens = array();
+		foreach (token_get_all($source) as $token) {
+			if (!is_array($token)) {
+				$tokens[] = array(NULL, $token);
+			} else if (!in_array($token[0], array(T_COMMENT, T_DOC_COMMENT, T_WHITESPACE), true)) {
+				$tokens[] = array($token[0], $token[1]);
+			}
+		}
+		return $tokens;
+	}
+
+	/// フォルダの PHP ファイルを、ファイル名 => ソース で返す。
+	private function readSources($dir): array
+	{
+		$sources = array();
+		foreach (glob($dir . '*.php') as $path) {
+			$sources[basename($path)] = file_get_contents($path);
+		}
+		return $sources;
+	}
+
+	/// 並べ替えた配列を返す。
+	private function sorted($values): array
+	{
+		sort($values);
+		return $values;
+	}
+}

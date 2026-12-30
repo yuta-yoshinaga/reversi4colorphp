@@ -1,2 +1,4 @@
 latex
 .claude/settings.local.json
+/_site/
+/vendor/
