@@ -16,13 +16,16 @@
 
 ## できること
 
-- 3 人の CPU との対戦（弱い・普通、プレイヤー 1〜4 を選択）と、1 台での四人対戦
-- 8×8 から 16×16 までの盤
+- 3 人の CPU との対戦（弱い・普通・やや強い・強い、プレイヤー 1〜4 を選択）と、1 台での四人対戦
+- 6×6 から 16×16 までの盤
 - 置ける場所と、裏返せる石の数の表示（アシスト）
+- 「待った」と、棋譜、最後に置かれた石の印の表示
+- CPU の強さごとの戦績（待ったを使った対局は数えません）
+- キーボードでの操作（盤の上では矢印キーで動き、Enter で石を置きます）
 - ゲームの速さと、終了時のアニメーションの切り替え
 - 石、マス、枠線の色と、テーマの変更
 
-設定はブラウザに保存されます。
+設定と戦績はブラウザに保存されます。ページを再読み込みしても、続きから遊べます。
 
 ## 動かし方
 
@@ -48,14 +51,15 @@ docker run --rm -p 127.0.0.1:8080:8080 reversi4colorphp
 
 ## 仕組み
 
-ブラウザは、押されたマスの座標をサーバーに送ります。サーバーは石を置けるかを判定し、CPU の手まで進めて、描画の指示を JSON で返します。対局の状態は PHP のセッションに保存します。手順も Cookie に残し、セッションが消えたときはそこから対局を戻します。
+ブラウザは、押されたマスの座標をサーバーに送ります。サーバーは石を置けるかを判定し、CPU の手まで進めて、描画の指示を JSON で返します。強い CPU は、乱数で最後まで打つ試し打ちの勝率で手を選びます。対局の状態は PHP のセッションに保存します。手順も Cookie に残し、セッションが消えたときはそこから対局を戻します。
 
 | 場所 | 役割 |
 |---|---|
-| `index.html`、`js/`、`css/`、`images/`、`fonts/` | 画面 |
+| `index.html`、`manifest.json`、`js/`、`css/`、`images/`、`fonts/` | [reversigo](https://github.com/yuta-yoshinaga/reversigo) から取り込む画面 |
 | `scripts/Controller/index.php` | リクエストの入口 |
 | `scripts/Controller/` のほかのファイル | リクエストの解釈、対局の操作、JSON への変換、セッションの保存 |
-| `scripts/Model/ReversiPlay.php` | 対局の進行と CPU |
+| `scripts/Model/ReversiPlay.php` | 対局の進行と CPU（弱い・普通） |
+| `scripts/Model/ReversiSearch.php` | CPU の試し打ち（やや強い・強い） |
 | `scripts/Model/Reversi.php` | 盤とルール |
 | `scripts/Test/` | テスト |
 
@@ -76,9 +80,12 @@ docker run --rm -p 127.0.0.1:8080:8080 reversi4colorphp
 | `bash .claude/scripts/composer.sh install` | PHPUnit のインストール（初回のみ） |
 | `bash .claude/scripts/run-tests.sh` | テスト |
 | `bash .claude/scripts/lint.sh` | PHP の構文チェック |
+| `bash .claude/scripts/shared-page.sh check` | reversigo から取り込んだ画面の確認 |
 | `bash .claude/scripts/container-test.sh` | コンテナの動作確認（Docker が必要） |
 
 テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` と `docker pull composer:2` を実行してください。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
+
+画面は [reversigo](https://github.com/yuta-yoshinaga/reversigo) のコピーです。修正は reversigo で行います。新しい版は週 1 回自動で Pull Request になり、人がマージします。
 
 変更は `develop` 向けの Pull Request で送ってください。
 
