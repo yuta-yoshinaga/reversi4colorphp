@@ -33,9 +33,10 @@ api="$base/scripts/Controller/index.php"
 status() { curl -s -m 10 -o "$tmp/body" -D "$tmp/head" -w '%{http_code}' -b "$tmp/jar" -c "$tmp/jar" "$@"; }
 header() { grep -qi "^$1" "$tmp/head"; }
 
-for path in / /js/func.min.js /js/ReversiSetting.min.js /css/bootstrap.min.css /css/theme/Cerulean/bootstrap.min.css /fonts/glyphicons-halflings-regular.woff2 /images/favicon.ico; do
+for path in / /manifest.json /js/func.js /js/markup.js /js/ReversiSetting.js /css/bootstrap.min.css /css/style.css /css/theme/Cerulean/bootstrap.min.css /fonts/glyphicons-halflings-regular.woff2 /images/favicon.ico /images/icon-192.png; do
   if [ "$(status "$base$path")" = 200 ]; then ok "serves $path"; else ng "does not serve $path"; fi
 done
+if [ "$(status "$base/")" = 200 ] && grep -Fq "Reversi.start('#reversi', { players: 4," "$tmp/body"; then ok 'page starts the four-player client'; else ng 'page does not start the four-player client'; fi
 for path in /README.md /Dockerfile /.git/config /CLAUDE.md /scripts/Model/Reversi.php /scripts/Controller/ReversiSession.php /scripts/Controller/GameCookie.php /scripts/Test/ReversiTest.php /js/ /css/ /composer.json /composer.lock /phpunit.xml /vendor/autoload.php; do
   code=$(status "$base$path")
   case "$code" in 403|404) ok "hides $path" ;; *) ng "$path answered $code" ;; esac
@@ -64,10 +65,12 @@ expect 'starts a four-player 8x8 game' '64 16' "${setting[@]}" -d 'para[mMode]=1
 # The move must see the game that the first request stored in the session.
 expect 'plays a move in the stored game' '2 2' -d func=reversiPlay -d y=1 -d x=3 "$api"
 
-# With the normal CPU three opponents answer, so more squares change than the two of the player.
-status "${setting[@]}" -d 'para[mMode]=0' -d 'para[mType]=1' "$api" >/dev/null
-code=$(status -d func=reversiPlay -d y=1 -d x=3 "$api"); got=$(drawn)
-if [ "$code" = 200 ] && [ "$got" != error ] && [ "${got#* }" -gt 2 ]; then ok 'the CPU players answer'; else ng "a move against the CPU answered $code with '$got'"; fi
+# Every CPU strength must answer in a four-player 8x8 game.
+for cpu_type in 0 1 2 3; do
+  status "${setting[@]}" -d 'para[mMode]=0' -d "para[mType]=$cpu_type" "$api" >/dev/null
+  code=$(status -d func=reversiPlay -d y=1 -d x=3 "$api"); got=$(drawn)
+  if [ "$code" = 200 ] && [ "$got" != error ] && [ "${got#* }" -gt 2 ]; then ok "the CPU type $cpu_type answers"; else ng "the CPU type $cpu_type answered $code with '$got'"; fi
+done
 
 expect 'ignores an impossible board size' '144 16' -d func=setSetting -d 'para[mMasuCnt]=1000' "$api"
 expect 'accepts settings that are not a list' '144 16' -d func=setSetting -d para=x "$api"
