@@ -1,58 +1,17 @@
 <?php
 
-////////////////////////////////////////////////////////////////////////////////
-///	@file			TestGameFlow.php
-///	@brief			手順、待った、再描画、対局結果のテストドライバー
-///	@author			Yuta Yoshinaga
-///	@date			2026.12.30
-///
-/// Copyright (c) 2026 Yuta Yoshinaga.
-///
-/// This software is released under the MIT License. See LICENSE.
-///
-////////////////////////////////////////////////////////////////////////////////
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
-require_once("../Model/ReversiPlay.php");
+require_once __DIR__ . '/../Model/ReversiPlay.php';
 
-////////////////////////////////////////////////////////////////////////////////
-///	@class		TestGameFlow
-///	@brief		手順、待った、再描画、対局結果のテストドライバー
-///
-////////////////////////////////////////////////////////////////////////////////
-class TestGameFlow
+final class ReversiPlayFlowTest extends TestCase
 {
-	private $_allCnt = 0;
-	private $_curCnt = 0;
-	private $_events = array();													//!< 通知の記録
-
-	/// 8x8 の開始時の盤
+	private $_events = array();
 	private const START = array("00000000", "00000000", "00124300", "00213400", "00132400", "00314200", "00000000", "00000000");
 
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			テスト実行
-	///	@fn				test_run()
-	///	@return			ありません
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	public function test_run()
-	{
-		$this->_allCnt = 0;
-		$this->_curCnt = 0;
-		echo "[TestGameFlow] Start\n";
-		$this->squares();
-		$this->corners();
-		$this->openings();
-		$this->notifications();
-		$this->intervals();
-		$this->results();
-		$this->continuing();
-		$this->undoing();
-		$this->ending();
-		echo "[TestGameFlow] End $this->_curCnt / $this->_allCnt " . ($this->_curCnt === $this->_allCnt ? "SUCCESS" : "FAILUR") . "\n\n";
-	}
-
-	/// 盤を小さくしたあと、前の盤で置けたマスが盤の外に残らない。
-	private function squares()
+	/// 盤を小さくしたあとの盤外マスを確認する。
+	public function testSquares(): void
 	{
 		$board = new Reversi(20, 20);
 		$board->setMasuCnt(16);
@@ -78,17 +37,17 @@ class TestGameFlow
 				if ($got !== array(-1, -1, 0, -1, 0, NULL, -1)) $problems[] = "$size: $color $y $x " . json_encode($got);
 			}
 		}
-		$this->check('the check of outside squares has squares to look at', true, $edge > 0);
-		$this->check('a square outside the smaller board is never legal', array(), $problems);
+		self::assertSame(true, $edge > 0, 'the check of outside squares has squares to look at');
+		self::assertSame(array(), $problems, 'a square outside the smaller board is never legal');
 	}
 
-	/// 角の隣の判定が、盤を裏返しても変わらない。
-	private function corners()
+	/// 角の隣の安全判定を確認する。
+	public function testCorners(): void
 	{
-		$this->check('near the right corner with the own stone in the far corner', 1, $this->edge("12222200", 0, 6, false));
-		$this->check('near the left corner with the own stone in the far corner', 1, $this->edge("00222221", 0, 1, false));
-		$this->check('near the lower corner with the own stone in the far corner', 1, $this->edge("13333300", 6, 0, true));
-		$this->check('an opponent behind the own stone is not safe', 0, $this->edge("41222200", 0, 6, false));
+		self::assertSame(1, $this->edge("12222200", 0, 6, false), 'near the right corner with the own stone in the far corner');
+		self::assertSame(1, $this->edge("00222221", 0, 1, false), 'near the left corner with the own stone in the far corner');
+		self::assertSame(1, $this->edge("13333300", 6, 0, true), 'near the lower corner with the own stone in the far corner');
+		self::assertSame(0, $this->edge("41222200", 0, 6, false), 'an opponent behind the own stone is not safe');
 		$turns = array(
 			function($y, $x){ return array($y, 7 - $x); },
 			function($y, $x){ return array(7 - $y, $x); },
@@ -116,12 +75,12 @@ class TestGameFlow
 				}
 			}
 		}
-		$this->check('some squares next to a corner are safe', true, $safe > 0);
-		$this->check('a mirrored board gets the same answer next to a corner', array(), $problems);
+		self::assertSame(true, $safe > 0, 'some squares next to a corner are safe');
+		self::assertSame(array(), $problems, 'a mirrored board gets the same answer next to a corner');
 	}
 
-	/// 必ずプレイヤー1から順に打つ。
-	private function openings()
+	/// 開始時の着手順と赤の合法手を確認する。
+	public function testOpenings(): void
 	{
 		foreach (array(1 => array(), 2 => array(1), 3 => array(1, 2), 4 => array(1, 2, 3)) as $player => $colors) {
 			$problems = array();
@@ -133,7 +92,7 @@ class TestGameFlow
 					if ($got !== $colors || $play->getmCurColor() !== $player) $problems[] = "type $type seed $seed " . json_encode($got);
 				}
 			}
-			$this->check("the CPU players before player $player open the game in order", array(), $problems);
+			self::assertSame(array(), $problems, "the CPU players before player $player open the game in order");
 		}
 		// CPU 3 人の初手だけで赤の石がなくなることがある (8x8 の種 73 と 151、6x6 の種 119 など)。そのときは選び直す。
 		foreach (array(6, 8) as $size) {
@@ -144,55 +103,64 @@ class TestGameFlow
 				$colors = array_map(function($move){ return $move[0]; }, $this->history($play));
 				if ($colors !== array(1, 2, 3) || $play->getmCurColor() !== 4 || $play->getmReversi()->getColorEna(4) !== 0) $problems[] = "seed $seed " . json_encode($colors);
 			}
-			$this->check("red can always move after the opening on $size", array(), $problems);
+			self::assertSame(array(), $problems, "red can always move after the opening on $size");
 		}
 		$play = $this->newGame(array('mMode' => 1, 'mPlayer' => 3, 'mMasuCnt' => 8));
-		$this->check('four players start with player 1 whatever the color setting', array(1, 0), array($play->getmCurColor(), $play->getmReversi()->getHistoryCnt()));
-		$this->check('the start of 8x8', self::START, $this->rows($play));
+		self::assertSame(array(1, 0), array($play->getmCurColor(), $play->getmReversi()->getHistoryCnt()), 'four players start with player 1 whatever the color setting');
+		self::assertSame(self::START, $this->rows($play), 'the start of 8x8');
 	}
 
-	/// 最後の手と手順の通知
-	private function notifications()
+	/// 着手と手順の通知を確認する。
+	public function testNotifications(): void
 	{
 		$play = $this->newGame(array('mMode' => 1, 'mMasuCnt' => 8, 'mAssist' => 0));
-		$this->check('a new game has no last move', array(array(-1, -1)), $this->sent('LastMove'));
-		$this->check('a new game has no moves', array(array('', false)), $this->sent('Moves'));
+		self::assertSame(array(array(-1, -1)), $this->sent('LastMove'), 'a new game has no last move');
+		self::assertSame(array(array('', false)), $this->sent('Moves'), 'a new game has no moves');
 		$this->clear();
 		$play->reversiPlay(1, 3);
-		$this->check('the last move', array(array(1, 3)), $this->sent('LastMove'));
-		$this->check('the moves after one move', array(array('1d2', true)), $this->sent('Moves'));
-		$this->check('the board after one move', array("00000000", "00010000", "00114300", "00213400", "00132400", "00314200", "00000000", "00000000"), $this->rows($play));
+		self::assertSame(array(array(1, 3)), $this->sent('LastMove'), 'the last move');
+		self::assertSame(array(array('1d2', true)), $this->sent('Moves'), 'the moves after one move');
+		self::assertSame(array("00000000", "00010000", "00114300", "00213400", "00132400", "00314200", "00000000", "00000000"), $this->rows($play), 'the board after one move');
 		$this->clear();
 		$play->reversiPlay(0, 0);
-		$this->check('an illegal move is refused', array(array('エラー', 'そのマスには置けません。')), $this->sent('ViewMsgDlg'));
-		$this->check('an illegal move keeps the moves', array(array(), array(array('1d2', true))), array($this->sent('LastMove'), $this->sent('Moves')));
+		self::assertSame(array(array('エラー', 'そのマスには置けません。')), $this->sent('ViewMsgDlg'), 'an illegal move is refused');
+		self::assertSame(array(array(), array(array('1d2', true))), array($this->sent('LastMove'), $this->sent('Moves')), 'an illegal move keeps the moves');
 
 		srand(3);
 		$play = $this->newGame(array('mMode' => 0, 'mType' => 0, 'mPlayer' => 4, 'mMasuCnt' => 16, 'mAssist' => 0));
 		$opening = $this->history($play);
-		$this->check('the last opening move of the CPU is marked', array(array($opening[2][1], $opening[2][2])), $this->sent('LastMove'));
-		$this->check('the moves of the CPU alone cannot be taken back', array(array($this->text($opening), false)), $this->sent('Moves'));
+		self::assertSame(array(array($opening[2][1], $opening[2][2])), $this->sent('LastMove'), 'the last opening move of the CPU is marked');
+		self::assertSame(array(array($this->text($opening), false)), $this->sent('Moves'), 'the moves of the CPU alone cannot be taken back');
 		$this->clear();
 		$this->playFirst($play);
 		$moves = $this->history($play);
-		$this->check('one move and three answers', 7, count($moves));
-		$this->check('each move of a round is marked in turn', array_map(function($move){ return array($move[1], $move[2]); }, array_slice($moves, 3)), $this->sent('LastMove'));
-		$this->check('the moves are sent once after the answers', array(array($this->text($moves), true)), $this->sent('Moves'));
+		self::assertSame(7, count($moves), 'one move and three answers');
+		self::assertSame(array_map(function($move){ return array($move[1], $move[2]); }, array_slice($moves, 3)), $this->sent('LastMove'), 'each move of a round is marked in turn');
+		self::assertSame(array(array($this->text($moves), true)), $this->sent('Moves'), 'the moves are sent once after the answers');
 	}
 
-	/// 速さから間隔を決める。
-	private function intervals()
+	public static function intervals(): array
 	{
-		foreach (array(0 => array(0, 0, 15, 3), 1 => array(50, 500, 46, 11), 2 => array(100, 1000, 93, 23)) as $speed => $want) {
-			foreach (array(8 => $want[2], 16 => $want[3]) as $size => $end) {
-				$setting = $this->newGame(array('mGameSpd' => $speed, 'mMasuCnt' => $size, 'mEndDrawInterVal' => 9999))->getmSetting();
-				$this->check("intervals of speed $speed on $size", array($want[0], $want[1], $end), array($setting->getmPlayDrawInterVal(), $setting->getmPlayCpuInterVal(), $setting->getmEndDrawInterVal()));
-			}
-		}
+		return array(
+			'speed 0 on 8' => array(0, 8, array(0, 0, 15)),
+			'speed 0 on 16' => array(0, 16, array(0, 0, 3)),
+			'speed 1 on 8' => array(1, 8, array(50, 500, 46)),
+			'speed 1 on 16' => array(1, 16, array(50, 500, 11)),
+			'speed 2 on 8' => array(2, 8, array(100, 1000, 93)),
+			'speed 2 on 16' => array(2, 16, array(100, 1000, 23)),
+		);
 	}
 
-	/// 勝敗。最多が一人なら勝ち、同数の最多に自分が入れば引き分け、入らなければ負け。
-	private function results()
+	#[DataProvider('intervals')]
+	/// 速さごとの通知間隔を確認する。
+	public function testIntervals(int $speed, int $size, array $expected): void
+	{
+		$setting = $this->newGame(array('mGameSpd' => $speed, 'mMasuCnt' => $size, 'mEndDrawInterVal' => 9999))->getmSetting();
+		self::assertSame($expected, array($setting->getmPlayDrawInterVal(), $setting->getmPlayCpuInterVal(), $setting->getmEndDrawInterVal()), "intervals of speed $speed on $size");
+	}
+
+	/// 全色の勝敗と結果通知を確認する。
+	public function testResults(): void
 	{
 		$win = 'あなたの勝ちです。';
 		$loss = 'あなたの負けです。';
@@ -219,19 +187,19 @@ class TestGameFlow
 				$note = ($mode == 0 && $undone == 1) ? "\n待ったを使ったので、戦績には数えません。" : '';
 				$score = "プレイヤー1 = $stones[0] プレイヤー2 = $stones[1] プレイヤー3 = $stones[2] プレイヤー4 = $stones[3]\n";
 				$name = "mode $mode player $player undone $undone " . implode('-', $stones);
-				$this->check("$name: result", array(array($winner, $counted ? $player : 0, $counted ? 1 : 0)), $this->sent('GameResult'));
-				$this->check("$name: message", array(array('ゲーム終了', $score . $text . $note)), $this->sent('ViewMsgDlg'));
+				self::assertSame(array(array($winner, $counted ? $player : 0, $counted ? 1 : 0)), $this->sent('GameResult'), "$name: result");
+				self::assertSame(array(array('ゲーム終了', $score . $text . $note)), $this->sent('ViewMsgDlg'), "$name: message");
 			}
 		}
 		$play = $this->newGame(array('mMode' => 0, 'mType' => 0, 'mPlayer' => 2, 'mMasuCnt' => 8));
 		$this->clear();
 		$play->sendResult();
 		$got = $this->sent('GameResult');
-		$this->check('the weak level is reported as 0', array(2, 0), array($got[0][1], $got[0][2]));
+		self::assertSame(array(2, 0), array($got[0][1], $got[0][2]), 'the weak level is reported as 0');
 	}
 
-	/// 続けられる設定と、続けたときに変わるもの
-	private function continuing()
+	/// 継続条件と設定の反映を確認する。
+	public function testContinuing(): void
 	{
 		$base = array('mMode' => 0, 'mType' => 1, 'mPlayer' => 2, 'mAssist' => 1, 'mGameSpd' => 1, 'mEndAnim' => 1, 'mMasuCnt' => 10, 'mPlayerColor3' => '#123456');
 		srand(5);
@@ -242,34 +210,34 @@ class TestGameFlow
 			array(array('mPlayerColor3' => '#000000', 'mTheme' => 'Yeti'), true),
 			array(array('mMode' => 1), false), array(array('mType' => 0), false), array(array('mPlayer' => 3), false), array(array('mMasuCnt' => 8), false),
 		);
-		foreach ($cases as $case) $this->check('can continue with ' . json_encode($case[0]), $case[1], $play->canContinue(ReversiSetting::fromRequest(array_merge($base, $case[0]))));
+		foreach ($cases as $case) self::assertSame($case[1], $play->canContinue(ReversiSetting::fromRequest(array_merge($base, $case[0]))), 'can continue with ' . json_encode($case[0]));
 
 		$before = $this->state($play);
 		$this->clear();
 		$play->continueWith(ReversiSetting::fromRequest(array_merge($base, array('mAssist' => 0, 'mGameSpd' => 0, 'mEndAnim' => 0, 'mPlayerColor3' => '#654321'))));
 		$setting = $play->getmSetting();
-		$this->check('continuing keeps the game', $before, $this->state($play));
-		$this->check('continuing takes the other settings', array(0, 0, 0, '#654321', 0, 0, 10), array($setting->getmAssist(), $setting->getmGameSpd(), $setting->getmEndAnim(), $setting->getmPlayerColor3(), $setting->getmPlayDrawInterVal(), $setting->getmPlayCpuInterVal(), $setting->getmEndDrawInterVal()));
-		$this->check('continuing without assist leaves no marks', array(100, 0), $this->marks());
+		self::assertSame($before, $this->state($play), 'continuing keeps the game');
+		self::assertSame(array(0, 0, 0, '#654321', 0, 0, 10), array($setting->getmAssist(), $setting->getmGameSpd(), $setting->getmEndAnim(), $setting->getmPlayerColor3(), $setting->getmPlayDrawInterVal(), $setting->getmPlayCpuInterVal(), $setting->getmEndDrawInterVal()), 'continuing takes the other settings');
+		self::assertSame(array(100, 0), $this->marks(), 'continuing without assist leaves no marks');
 		$this->clear();
 		$play->continueWith(ReversiSetting::fromRequest($base));
-		$this->check('continuing with assist marks every legal square', array(100, $play->getmReversi()->getPointCnt(2)), $this->marks());
+		self::assertSame(array(100, $play->getmReversi()->getPointCnt(2)), $this->marks(), 'continuing with assist marks every legal square');
 		$this->checkDrawing('redraw', $play);
 		$play->setmGameEndSts(1);
-		$this->check('an ended game cannot continue', false, $play->canContinue(ReversiSetting::fromRequest($base)));
+		self::assertSame(false, $play->canContinue(ReversiSetting::fromRequest($base)), 'an ended game cannot continue');
 
 		// セッションに保存しても、待ったを使ったことが残る。
 		$play = $this->newGame($base);
 		$this->playFirst($play);
 		$play->undo();
 		$copy = unserialize(serialize($play));
-		$this->check('a stored game is the same game', array($this->state($play), 1), array($this->state($copy), $copy->getmUndone()));
+		self::assertSame(array($this->state($play), 1), array($this->state($copy), $copy->getmUndone()), 'a stored game is the same game');
 		$play->reset();
-		$this->check('a reset forgets the undo', 0, $play->getmUndone());
+		self::assertSame(0, $play->getmUndone(), 'a reset forgets the undo');
 	}
 
-	/// 待った。人間の番だった局面を、逆の順にすべて戻れる。
-	private function undoing()
+	/// 人間の手番まで待ったで戻れることを確認する。
+	public function testUndoing(): void
 	{
 		$configs = array('four players' => array(1, 1, 73), 'player 1' => array(0, 1, 1), 'player 2' => array(0, 2, 2), 'player 3' => array(0, 3, 3), 'player 4' => array(0, 4, 4));
 		foreach ($configs as $name => $config) {
@@ -286,14 +254,14 @@ class TestGameFlow
 			}
 			if ($play->getmGameEndSts() != 0) {
 				// 終局後の待ったは描くだけなので、最後の手の手前からやり直す。
-				$this->check("$name: the end cannot be taken back", -1, $play->movesToKeep());
+				self::assertSame(-1, $play->movesToKeep(), "$name: the end cannot be taken back");
 				$last = array_pop($states);
 				$play = ReversiPlay::fromMoves($play->getmSetting(), array_map(function($move){ return array($move[1], $move[2]); }, $last['moves']), 0);
-				$this->check("$name: the last position is rebuilt", $last, $this->state($play));
+				self::assertSame($last, $this->state($play), "$name: the last position is rebuilt");
 				$this->listen($play);
 			}
 			foreach ($this->history($play) as $index => $move) if ($index > 0 && $move[0] != $this->history($play)[$index - 1][0] % 4 + 1) $passes++;
-			if ($mode == 1) $this->check("$name: the game has a pass inside", true, $passes > 0);
+			if ($mode == 1) self::assertSame(true, $passes > 0, "$name: the game has a pass inside");
 			$problems = array();
 			while (count($states) > 0) {
 				$want = array_pop($states);
@@ -306,19 +274,19 @@ class TestGameFlow
 				if ($this->sent('Moves') !== array(array($this->text($want['moves']), count($states) > 0))) $problems[] = count($states) . ': wrong Moves';
 				if ($play->getmUndone() !== 1) $problems[] = count($states) . ': the undo is not remembered';
 			}
-			$this->check("$name: undo goes back through every position", array(), $problems);
+			self::assertSame(array(), $problems, "$name: undo goes back through every position");
 			$this->checkDrawing("$name after undo", $play);
 			$before = $this->state($play);
 			$play->undo();
-			$this->check("$name: nothing left to take back", array($before, -1), array($this->state($play), $play->movesToKeep()));
+			self::assertSame(array($before, -1), array($this->state($play), $play->movesToKeep()), "$name: nothing left to take back");
 		}
 		$play = $this->newGame(array('mMode' => 1, 'mMasuCnt' => 8));
 		$play->undo();
-		$this->check('an undo that takes nothing back is not counted', 0, $play->getmUndone());
+		self::assertSame(0, $play->getmUndone(), 'an undo that takes nothing back is not counted');
 	}
 
-	/// 終局の通知と、終局後の描き直し
-	private function ending()
+	/// 終局と終局後の操作を確認する。
+	public function testEnding(): void
 	{
 		foreach (array(array(6, 0), array(8, 0), array(8, 1)) as $case) {
 			list($size, $anim) = $case;
@@ -333,31 +301,30 @@ class TestGameFlow
 				$name = "size $size animation $anim mode $players[0]";
 				$board = $play->getmReversi();
 				$counts = array($board->getBetCnt(1), $board->getBetCnt(2), $board->getBetCnt(3), $board->getBetCnt(4));
-				$this->check("$name: the game ends", 1, $play->getmGameEndSts());
+				self::assertSame(1, $play->getmGameEndSts(), "$name: the game ends");
 				$result = $this->sent('GameResult');
 				$dialog = $this->sent('ViewMsgDlg');
-				$this->check("$name: one result and one message", array(1, 1), array(count($result), count($dialog)));
-				$this->check("$name: the best count wins", max($counts), $result[0][0] == 0 ? max($counts) : $counts[$result[0][0] - 1]);
+				self::assertSame(array(1, 1), array(count($result), count($dialog)), "$name: one result and one message");
+				self::assertSame(max($counts), $result[0][0] == 0 ? max($counts) : $counts[$result[0][0] - 1], "$name: the best count wins");
 				$last = $this->sent('LastMove');
 				$history = $this->history($play);
 				$final = end($history);
-				$this->check("$name: the last move is marked unless the stones were sorted", $anim ? array(-1, -1) : array($final[1], $final[2]), end($last));
-				$this->check("$name: the moves stay readable and final", array(array($this->text($history), false)), $this->sent('Moves'));
+				self::assertSame($anim ? array(-1, -1) : array($final[1], $final[2]), end($last), "$name: the last move is marked unless the stones were sorted");
+				self::assertSame(array(array($this->text($history), false)), $this->sent('Moves'), "$name: the moves stay readable and final");
 				$stones = $this->rows($play);
 				foreach (array('redraw', 'undo') as $command) {
 					$this->clear();
 					$play->$command();
-					$this->check("$name: $command after the end sends the result again", array($result, $dialog), array($this->sent('GameResult'), $this->sent('ViewMsgDlg')));
-					$this->check("$name: $command after the end keeps the board and marks nothing", array($stones, array($size * $size, 0)), array($this->rows($play), $this->marks()));
+					self::assertSame(array($result, $dialog), array($this->sent('GameResult'), $this->sent('ViewMsgDlg')), "$name: $command after the end sends the result again");
+					self::assertSame(array($stones, array($size * $size, 0)), array($this->rows($play), $this->marks()), "$name: $command after the end keeps the board and marks nothing");
 				}
 				$this->clear();
 				$play->reversiPlay(0, 0);
-				$this->check("$name: a move after the end changes nothing", array($stones, array()), array($this->rows($play), $this->sent('GameResult')));
+				self::assertSame(array($stones, array()), array($this->rows($play), $this->sent('GameResult')), "$name: a move after the end changes nothing");
 			}
 		}
 	}
 
-	/// 描き直しの通知が、いまの盤と一致する。
 	private function checkDrawing($name, $play)
 	{
 		$this->clear();
@@ -372,12 +339,11 @@ class TestGameFlow
 		}
 		$history = $this->history($play);
 		$last = count($history) > 0 ? array(end($history)[1], end($history)[2]) : array(-1, -1);
-		$this->check("$name: every square is drawn as it is", $this->rows($play), $rows);
-		$this->check("$name: the last move and the moves are sent once", array(array($last), 1), array($this->sent('LastMove'), count($this->sent('Moves'))));
-		$this->check("$name: turn and score are sent once", array(1, 1), array(count($this->sent('CurColMsg')), count($this->sent('CurStsMsg'))));
+		self::assertSame($this->rows($play), $rows, "$name: every square is drawn as it is");
+		self::assertSame(array(array($last), 1), array($this->sent('LastMove'), count($this->sent('Moves'))), "$name: the last move and the moves are sent once");
+		self::assertSame(array(1, 1), array(count($this->sent('CurColMsg')), count($this->sent('CurStsMsg'))), "$name: turn and score are sent once");
 	}
 
-	/// 最後に描いたマスの数と、そのうち置ける印の付いた数
 	private function marks()
 	{
 		$marks = array();
@@ -483,17 +449,4 @@ class TestGameFlow
 		}
 		return $this->boardOf($stones)->checkEdge(1, $y, $x);
 	}
-
-	private function check($name, $expected, $actual)
-	{
-		$this->_allCnt++;
-		if ($expected === $actual) {
-			$this->_curCnt++;
-			echo " - [OK] $name SUCCESS\n";
-		} else {
-			echo " - [Error] $name expected " . substr(json_encode($expected, JSON_UNESCAPED_UNICODE), 0, 300) . " got " . substr(json_encode($actual, JSON_UNESCAPED_UNICODE), 0, 300) . " FAILUR\n";
-		}
-	}
 }
-
-?>

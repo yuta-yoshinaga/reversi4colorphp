@@ -73,11 +73,12 @@ docker run --rm -p 127.0.0.1:8080:8080 reversi4colorphp
 
 | コマンド | 内容 |
 |---|---|
+| `bash .claude/scripts/composer.sh install` | PHPUnit のインストール（初回のみ） |
 | `bash .claude/scripts/run-tests.sh` | テスト |
 | `bash .claude/scripts/lint.sh` | PHP の構文チェック |
 | `bash .claude/scripts/container-test.sh` | コンテナの動作確認（Docker が必要） |
 
-テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` を実行してください。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
+テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` と `docker pull composer:2` を実行してください。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
 
 変更は `develop` 向けの Pull Request で送ってください。
 
