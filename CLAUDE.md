@@ -2,7 +2,7 @@
 
 ## Overview
 
-Reversi4colorPHP is a plain PHP four-color Reversi web application (black, white, blue, and red). `composer.json` requires `ext-mbstring` and configures PHPUnit for development tests. Static analysis, formatting, and coverage tooling are not configured.
+Reversi4colorPHP is a plain PHP four-color Reversi web application (black, white, blue, and red). `composer.json` requires `ext-mbstring` and configures PHPUnit for development tests. Static analysis and formatting tooling are not configured.
 
 The page files (`index.html`, `manifest.json`, `js/`, `css/`, `images/`, and `fonts/`) are copied from [reversigo](https://github.com/yuta-yoshinaga/reversigo); the pinned version is in `.claude/scripts/shared-page.version`. Do not edit these files here: fix them in reversigo, then import with `bash .claude/scripts/shared-page.sh sync <tag>`. Only `index.html` differs: the script changes the startup line, title, descriptions and `og:image`, and adds the version to the addresses of scripts and styles. CI's Shared Page job checks the copy. Shared Page Update runs weekly and on demand, and opens a pull request from `chore/shared-page`; closing it skips that version.
 
@@ -18,6 +18,7 @@ The page keeps the settings in `localStorage` as `appSetting-php4color` and the 
 bash .claude/scripts/composer.sh install
 bash .claude/scripts/lint.sh
 bash .claude/scripts/run-tests.sh
+bash .claude/scripts/coverage.sh  # line coverage; output in coverage/html
 for t in .claude/hooks/*.test.sh .agents/hooks/*.test.sh; do bash "$t" || exit $?; done
 bash scripts/shared-hooks.sh check
 bash .claude/scripts/shared-page.sh check
@@ -30,7 +31,9 @@ Use `.claude/scripts/php.sh` as the PHP entry point. It uses host PHP when prese
 
 Run `bash .claude/scripts/composer.sh install` first; when using Docker, first run `docker pull composer:2`. Run all tests with `bash .claude/scripts/run-tests.sh`; run one file with `bash .claude/scripts/run-tests.sh ReversiPlayTest.php`, or select tests by name with `--filter`. Add tests as `final class XxxTest extends TestCase` in `scripts/Test/XxxTest.php`; PHPUnit discovers them automatically. Write expected values directly instead of deriving them from application constants. Tests that use randomness must call `srand()` themselves. Warnings and tests without assertions fail.
 
-Make targets `test`, `lint`, `hooks-test`, `check`, `shared-page`, and `run` are optional aliases; Make may not be installed in every environment.
+`bash .claude/scripts/coverage.sh` runs the tests with PCOV, lists the uncovered lines per file, writes HTML to `coverage/html`, and fails when line coverage is below 80.00%. Coverage takes three to five minutes; the regular test run takes about 30 seconds. Without PHP with PCOV it uses the local image `reversi4colorphp-coverage`; build it once with `docker build -t reversi4colorphp-coverage - < .claude/scripts/coverage.Dockerfile`. CI runs it on PHP 8.5 in place of `run-tests.sh` and puts the table in the job summary. Line coverage does not show whether a test would notice a bug: use `mutation-proof` for that.
+
+Make targets `test`, `lint`, `hooks-test`, `check`, `shared-page`, `coverage`, and `run` are optional aliases; Make may not be installed in every environment.
 
 Hooks require `jq` and `python3`. Hook helper scripts run with `python3 -I`.
 
@@ -61,4 +64,4 @@ Pull request checks cannot try the "release actions" Renovate group. A push to `
 - Pull request preparation and landing: `land-pr`.
 - Mutation testing: `mutation-proof`.
 - Review tests for assertions that can pass without checking behavior: `vacuous-test-hunter` agent.
-- No coverage gate is configured.
+- The PHP 8.5 CI job fails when line coverage is below 80%.
