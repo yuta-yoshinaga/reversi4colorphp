@@ -24,6 +24,12 @@ final class GameCookieTest extends TestCase
 		$play->undo();
 		self::assertSame('2.1.0.3.1.2.0.8.1.', $codec->encode($play), 'an undo is written');
 		self::assertSame('', $codec->encode(NULL), 'no game is written as nothing');
+		foreach (array(2, 3) as $type) {
+			$typed = $this->newGame(array('mMode' => 1, 'mType' => $type, 'mPlayer' => 1, 'mMasuCnt' => 8));
+			$typed->reversiPlay(1, 3);
+			$restored = $codec->decode($codec->encode($typed));
+			self::assertSame($type, $restored->getmSetting()->getmType(), "type $type comes back from a cookie");
+		}
 
 	}
 
@@ -75,7 +81,7 @@ final class GameCookieTest extends TestCase
 		$good = '2.1.1.1.1.1.1.8.0.13';
 		$bad = array(
 			'empty' => '', 'list' => array($good), 'NULL' => NULL, 'other format' => '1.1.1.1.1.1.1.8.0.13', 'missing field' => '2.1.1.1.1.1.1.8.13', 'extra field' => '2.1.1.1.1.1.1.8.0.0.13',
-			'mode' => '2.2.1.1.1.1.1.8.0.13', 'type' => '2.1.2.1.1.1.1.8.0.13', 'player 5' => '2.1.1.5.1.1.1.8.0.13', 'player 0' => '2.1.1.0.1.1.1.8.0.13', 'assist' => '2.1.1.1.2.1.1.8.0.13',
+			'mode' => '2.2.1.1.1.1.1.8.0.13', 'type' => '2.1.4.1.1.1.1.8.0.13', 'player 5' => '2.1.1.5.1.1.1.8.0.13', 'player 0' => '2.1.1.0.1.1.1.8.0.13', 'assist' => '2.1.1.1.2.1.1.8.0.13',
 			'speed' => '2.1.1.1.1.3.1.8.0.13', 'animation' => '2.1.1.1.1.1.2.8.0.13', 'size' => '2.1.1.1.1.1.1.9.0.13', 'huge size' => '2.1.1.1.1.1.1.99999999999999999999.0.13', 'undone' => '2.1.1.1.1.1.1.8.2.13',
 			'leading zero' => '2.01.1.1.1.1.1.8.0.13', 'sign' => '2.+1.1.1.1.1.1.8.0.13', 'upper case' => '2.1.1.1.1.1.1.8.0.1D', 'odd digits' => $good . '1', 'line feed' => $good . "\n",
 			'outside the board' => '2.1.1.1.1.1.1.8.0.zz', 'just outside the board' => '2.1.1.1.1.1.1.8.0.83', 'occupied square' => '2.1.1.1.1.1.1.8.0.22', 'illegal move' => '2.1.1.1.1.1.1.8.0.12', 'same move twice' => $good . '13',

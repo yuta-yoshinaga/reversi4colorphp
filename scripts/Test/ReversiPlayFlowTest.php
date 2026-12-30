@@ -151,6 +151,88 @@ final class ReversiPlayFlowTest extends TestCase
 		);
 	}
 
+	/// CPU 応答ごとの印と盤面描画が一度だけ送られる。
+	public function testCpuResponseMarksAndDrawsEachSquareOnce(): void
+	{
+		$longReply = false;
+		$squares = array();
+		for ($y = 0; $y < 8; $y++) for ($x = 0; $x < 8; $x++) $squares[] = array($y, $x);
+		foreach (array(1, 2, 3, 4) as $player) foreach (array(10, 11) as $seed) {
+			srand($seed);
+			$play = $this->newGame(array('mMode' => 0, 'mType' => 1, 'mPlayer' => $player, 'mMasuCnt' => 8, 'mAssist' => 1, 'mEndAnim' => 0));
+			while ($play->getmGameEndSts() == 0) {
+				$before = $this->drawState($play);
+				$moves = count($this->history($play));
+				$this->clear();
+				$this->playFirst($play);
+				$events = $this->sent('DrawSingle');
+				$after = $this->drawState($play);
+				$drawn = $before;
+				$emptyDraws = array();
+				$lastMarks = array();
+				foreach ($events as $event) {
+					list($y, $x, $stone, $mark, $count) = $event;
+					$drawn[$y][$x] = array($stone, $mark, (int)$count);
+					if ($before[$y][$x][0] == 0 && $stone == 0) {
+						$key = "$y,$x";
+						$emptyDraws[$key] = ($emptyDraws[$key] ?? 0) + 1;
+						if ($mark != 0) $lastMarks[$key] = ($lastMarks[$key] ?? 0) + 1;
+					}
+				}
+				foreach ($emptyDraws as $key => $count) self::assertLessThanOrEqual(2, $count, "player $player seed $seed square $key has at most erase and mark");
+				if ($play->getmGameEndSts() == 0) {
+					$legal = 0;
+					foreach ($after as $y => $row) foreach ($row as $x => $square) if ($square[0] == 0 && $square[1] != 0) {
+						$legal++;
+						self::assertSame(1, $lastMarks["$y,$x"] ?? 0, "player $player seed $seed square $y,$x gets one final mark");
+					}
+					self::assertSame($legal, count($lastMarks), "player $player seed $seed marks only legal squares");
+				} else {
+					self::assertSame(array(), $lastMarks, "player $player seed $seed does not resend marks after the end");
+				}
+				$last = array_map(function($event){ return array($event[0], $event[1]); }, array_slice($events, -64));
+				self::assertSame($play->getmGameEndSts() == 0, $last === $squares, "player $player seed $seed redraws the whole board last, but not after the end");
+				self::assertSame($after, $drawn, "player $player seed $seed drawing events reproduce the board and hints");
+				if ($play->getmGameEndSts() == 0 && count($this->history($play)) - $moves >= 5) $longReply = true;
+			}
+		}
+		self::assertSame(true, $longReply, 'one reply passes over the human (player 2, seed 10)');
+	}
+
+	/// 1 回の応答の中で、CPU の手を 0 から数える。試し打ちの量はこの数で減る。
+	public function testCpuMovesAreCountedWithinAReply(): void
+	{
+		$play = new class extends ReversiPlay {
+			public $counted = array();
+			public function reversiPlayCpu($color, $cpuEna, $move = 0)
+			{
+				if ($cpuEna == 1) $this->counted[] = $move;
+				return parent::reversiPlayCpu($color, $cpuEna, $move);
+			}
+		};
+		srand(10);
+		$play->setmSetting(ReversiSetting::fromRequest(array('mMode' => 0, 'mType' => 1, 'mPlayer' => 2, 'mMasuCnt' => 8, 'mEndAnim' => 0)));
+		$play->reset();
+		$longest = 0;
+		while ($play->getmGameEndSts() == 0) {
+			$play->counted = array();
+			$this->playFirst($play);
+			self::assertSame(array_keys($play->counted), $play->counted, 'each CPU move gets the number of moves before it');
+			$longest = max($longest, count($play->counted));
+		}
+		self::assertGreaterThan(3, $longest, 'one reply passes over the human');
+	}
+
+	private function drawState($play): array
+	{
+		$board = $play->getmReversi();
+		$size = $play->getmSetting()->getmMasuCnt();
+		$color = $play->getmCurColor();
+		$state = array();
+		for ($y = 0; $y < $size; $y++) for ($x = 0; $x < $size; $x++) $state[$y][$x] = array($board->getMasuSts($y, $x), $board->getMasuStsEna($color, $y, $x), $board->getMasuStsCnt($color, $y, $x));
+		return $state;
+	}
+
 	#[DataProvider('intervals')]
 	/// 速さごとの通知間隔を確認する。
 	public function testIntervals(int $speed, int $size, array $expected): void
