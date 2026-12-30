@@ -13,7 +13,7 @@ Run the read-only gate and review its output:
 bash .claude/skills/land-pr/scripts/merge-gate.sh <pr-number> [expected-head-sha]
 ```
 
-The gate checks that the PR head matches the expected commit, no checks are pending or failing, and at least eight checks were reported for `develop`, or seven for `master`. `develop` reports Container, Hook Tests, PHP 8.4, PHP 8.5, Build API Docs, and the CodeQL javascript-typescript, actions, and combined results; `master` has no Build API Docs check. Skipped jobs do not count.
+The gate checks that the PR head matches the expected commit, no checks are pending or failing, and at least eight checks were reported for `develop`, or seven for `master`. `develop` reports Container, Hook Tests, PHP 8.4, PHP 8.5, Build API Docs, and the CodeQL javascript-typescript, actions, and combined results; `master` has no Build API Docs check. Skipped jobs and the checks of a push to `develop` do not count; a failed one still blocks.
 
 Read all review comments, including inline comments, and confirm whether outdated comments were addressed:
 

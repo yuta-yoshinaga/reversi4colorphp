@@ -50,9 +50,10 @@ elif [[ "$1 $2" == 'pr checks' ]]; then
     elif [[ ${GH_MODE:-} == cancel && $i == 1 ]]; then
       printf '{"bucket":"cancel","name":"stopped"}'
     else
-      printf '{"bucket":"pass","name":"check-%s"}' "$i"
+      printf '{"bucket":"pass","name":"check-%s","event":"pull_request"}' "$i"
     fi
   done
+  for ((i=1; i<=${GH_PUSHES:-0}; i++)); do printf ',{"bucket":"%s","name":"push-%s","event":"push"}' "${GH_PUSH_BUCKET:-pass}" "$i"; done
   printf ']\n'
 elif [[ "$1" == api ]]; then
   jq -r "${*: -1}" <<< '[{"path":"scripts/Model/Reversi.php","line":42,"user":{"login":"reviewer"}}]'
@@ -64,6 +65,9 @@ check 'develop eight checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH
 check 'develop seven checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
 check 'master seven checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
 check 'master six checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=6 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'checks of a push do not count' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=6 GH_PUSHES=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'a failed push still blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_PUSHES=1 GH_PUSH_BUCKET=fail GH_SHA=abc123 bash "$merge" 12 abc123
+check 'a green push beside all checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_PUSHES=8 GH_SHA=abc123 bash "$merge" 12 abc123
 PATH="$TMP/bin:$PATH" GH_MODE=green GH_SHA=abc123 bash "$merge" 12 abc123 >"$TMP/gate.out" 2>&1 || true
 grep -Fq '1 PR review(s)' "$TMP/gate.out" && { echo 'ok - PR review count shown'; PASS=$((PASS+1)); } || { echo 'FAIL - PR review count missing'; FAIL=$((FAIL+1)); }
 grep -Fq 'inline: scripts/Model/Reversi.php:42 reviewer' "$TMP/gate.out" && { echo 'ok - inline path and line shown'; PASS=$((PASS+1)); } || { echo 'FAIL - inline path and line missing'; FAIL=$((FAIL+1)); }
