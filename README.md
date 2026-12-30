@@ -69,7 +69,7 @@ docker run --rm -p 127.0.0.1:8080:8080 reversi4colorphp
 
 2 色のリバーシは、いろいろな言語で作っています。
 
-[PHP](https://github.com/yuta-yoshinaga/reversiphp) ／ [Go](https://github.com/yuta-yoshinaga/reversigo) ／ [Ruby](https://github.com/yuta-yoshinaga/reversiruby) ／ [Python](https://github.com/yuta-yoshinaga/ReversiPython) ／ [Java](https://github.com/yuta-yoshinaga/reversijava) ／ [Node.js](https://github.com/yuta-yoshinaga/reversinodejs) ／ [ASP.NET Core](https://github.com/yuta-yoshinaga/ReversiAspDotNetCore)
+[PHP](https://github.com/yuta-yoshinaga/reversiphp) ／ [Go](https://github.com/yuta-yoshinaga/reversigo) ／ [Ruby](https://github.com/yuta-yoshinaga/reversiruby) ／ [Python](https://github.com/yuta-yoshinaga/ReversiPython) ／ [Java](https://github.com/yuta-yoshinaga/reversijava) ／ [Spring Boot](https://github.com/yuta-yoshinaga/reversispring) ／ [Node.js](https://github.com/yuta-yoshinaga/reversinodejs) ／ [ASP.NET Core](https://github.com/yuta-yoshinaga/ReversiAspDotNetCore)
 
 4 色のリバーシには、[Java](https://github.com/yuta-yoshinaga/reversi4colorjava) の版もあります。
 
@@ -79,6 +79,7 @@ docker run --rm -p 127.0.0.1:8080:8080 reversi4colorphp
 |---|---|
 | `bash .claude/scripts/composer.sh install` | PHPUnit のインストール（初回のみ） |
 | `bash .claude/scripts/run-tests.sh` | テスト |
+| `bash .claude/scripts/coverage.sh` | 行カバレッジ（80% 未満で失敗） |
 | `bash .claude/scripts/lint.sh` | PHP の構文チェック |
 | `bash .claude/scripts/shared-page.sh check` | reversigo から取り込んだ画面の確認 |
 | `bash .claude/scripts/container-test.sh` | コンテナの動作確認（Docker が必要） |
