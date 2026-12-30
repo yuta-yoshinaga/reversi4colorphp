@@ -89,12 +89,7 @@ docker run --rm -p 127.0.0.1:8080:8080 reversi4colorphp
 
 変更は `develop` 向けの Pull Request で送ってください。
 
-| ブランチ | 反映先 |
-|---|---|
-| `develop` | [開発環境](https://reversi4colorphp-dev.onrender.com/) |
-| `master` | [本番環境](https://reversi4colorphp.onrender.com/) |
-
-`master` に反映すると、タグと [Release](https://github.com/yuta-yoshinaga/reversi4colorphp/releases) が自動で作られます。
+`master` に反映すると、[本番環境](https://reversi4colorphp.onrender.com/) が更新され、タグと [Release](https://github.com/yuta-yoshinaga/reversi4colorphp/releases) が自動で作られます。
 
 ## ライセンス
 
