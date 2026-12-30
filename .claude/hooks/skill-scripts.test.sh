@@ -37,7 +37,7 @@ if [[ "$1 $2" == 'pr view' ]]; then
   if [[ "$*" == *comments* ]]; then data='{"comments":[]}'; fi
   jq -r "${*: -1}" <<< "$data"
 elif [[ "$1 $2" == 'pr checks' ]]; then
-  count=${GH_COUNT:-8}
+  count=${GH_COUNT:-9}
   printf '['
   for ((i=1; i<=count; i++)); do
     (( i > 1 )) && printf ','
@@ -61,17 +61,17 @@ fi
 GH
 chmod +x "$TMP/bin/gh"
 merge="$repo/.claude/skills/land-pr/scripts/merge-gate.sh"
-check 'develop eight checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=8 GH_SHA=abc123 bash "$merge" 12 abc123
-check 'develop seven checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
-check 'master seven checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
-check 'master six checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=6 GH_SHA=abc123 bash "$merge" 12 abc123
-check 'checks of a push do not count' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=6 GH_PUSHES=8 GH_SHA=abc123 bash "$merge" 12 abc123
-check 'a failed push still blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_PUSHES=1 GH_PUSH_BUCKET=fail GH_SHA=abc123 bash "$merge" 12 abc123
-check 'a green push beside all checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_PUSHES=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'develop nine checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=9 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'develop eight checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=develop GH_COUNT=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'master eight checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'master seven checks blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'checks of a push do not count' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=7 GH_PUSHES=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'a failed push still blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=8 GH_PUSHES=1 GH_PUSH_BUCKET=fail GH_SHA=abc123 bash "$merge" 12 abc123
+check 'a green push beside all checks passes' 0 env PATH="$TMP/bin:$PATH" GH_MODE=green GH_BASE=master GH_COUNT=8 GH_PUSHES=8 GH_SHA=abc123 bash "$merge" 12 abc123
 PATH="$TMP/bin:$PATH" GH_MODE=green GH_SHA=abc123 bash "$merge" 12 abc123 >"$TMP/gate.out" 2>&1 || true
 grep -Fq '1 PR review(s)' "$TMP/gate.out" && { echo 'ok - PR review count shown'; PASS=$((PASS+1)); } || { echo 'FAIL - PR review count missing'; FAIL=$((FAIL+1)); }
 grep -Fq 'inline: scripts/Model/Reversi.php:42 reviewer' "$TMP/gate.out" && { echo 'ok - inline path and line shown'; PASS=$((PASS+1)); } || { echo 'FAIL - inline path and line missing'; FAIL=$((FAIL+1)); }
-check 'merge gate six pass plus one skipped blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=skipped GH_BASE=develop GH_COUNT=8 GH_SHA=abc123 bash "$merge" 12 abc123
+check 'merge gate six pass plus one skipped blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=skipped GH_BASE=develop GH_COUNT=9 GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate base read failure blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=basefail GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate empty base blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=baseempty GH_SHA=abc123 bash "$merge" 12 abc123
 check 'merge gate cancel blocks' 1 env PATH="$TMP/bin:$PATH" GH_MODE=cancel GH_SHA=abc123 bash "$merge" 12 abc123

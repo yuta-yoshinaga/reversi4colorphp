@@ -8,7 +8,7 @@ echo "merge gate: PR #$pr"
 if ! base=$(gh pr view "$pr" --json baseRefName --jq .baseRefName 2>/dev/null) || [ -z "$base" ]; then
   say FAIL 'cannot read PR base branch'; echo 'VERDICT: BLOCKED'; exit 1
 fi
-if [ "$base" = master ]; then floor=7; else floor=8; fi
+if [ "$base" = master ]; then floor=8; else floor=9; fi
 if ! head=$(gh pr view "$pr" --json headRefOid --jq .headRefOid 2>/dev/null); then
   say FAIL 'cannot read PR head (gh command failed)'; exit 1
 fi
@@ -25,8 +25,8 @@ failing=$(printf '%s\n' "$parsed" | sed -n '2p')
 total=$(printf '%s\n' "$parsed" | sed -n '3p')
 if [ "$pending" = 0 ]; then say ok "no pending checks ($total total)"; else say FAIL "$pending check(s) pending -- wait for them to finish"; fail=1; fi
 if [ -z "$failing" ]; then say ok 'no failing, cancelled, or unknown checks'; else say FAIL "failing/cancelled/unknown: $failing"; fail=1; fi
-# A pull request to develop reports eight checks: Container, Hook Tests, PHP 8.4, PHP 8.5, Build API Docs,
-# and the CodeQL javascript-typescript, actions, and combined results. One to master has no Build API Docs.
+# A pull request to develop reports nine checks: Container, Hook Tests, Shared Page, PHP 8.4, PHP 8.5,
+# Build API Docs, and the CodeQL javascript-typescript, actions, and combined results. One to master has no Build API Docs.
 # Skipped jobs verified nothing (Deploy API Docs is always skipped on a PR), so they do not count. Neither do
 # the checks of a push to develop, which gh also lists for a pull request from develop to master.
 if [ "$total" -ge "$floor" ] 2>/dev/null; then say ok "check count meets floor ($total >= $floor for $base)"; else say FAIL "only $total checks reported (need at least $floor for $base) -- an empty or incomplete list is not proof of green"; fail=1; fi

@@ -1,4 +1,4 @@
-.PHONY: run test install lint hooks-test check
+.PHONY: run test install lint hooks-test check shared-page
 
 PORT ?= 8080
 
@@ -17,5 +17,7 @@ lint:
 hooks-test:
 	@for t in .claude/hooks/*.test.sh .agents/hooks/*.test.sh; do bash "$$t" || exit $$?; done
 
-check: lint test hooks-test
+check: lint test hooks-test shared-page
 
+shared-page:
+	bash .claude/scripts/shared-page.sh check
