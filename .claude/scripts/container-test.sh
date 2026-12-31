@@ -33,7 +33,7 @@ api="$base/scripts/Controller/index.php"
 status() { curl -s -m 10 -o "$tmp/body" -D "$tmp/head" -w '%{http_code}' -b "$tmp/jar" -c "$tmp/jar" "$@"; }
 header() { grep -qi "^$1" "$tmp/head"; }
 
-for path in / /manifest.json /js/func.js /js/markup.js /js/ReversiSetting.js /css/bootstrap.min.css /css/style.css /css/theme/Cerulean/bootstrap.min.css /fonts/glyphicons-halflings-regular.woff2 /images/favicon.ico /images/icon-192.png; do
+for path in / /manifest.json /js/func.js /js/markup.js /js/ReversiSetting.js /css/bootstrap.min.css /css/style.css /css/theme/Cerulean/bootstrap.min.css "/fonts/$(ls "$root/fonts" | head -n 1)" /images/favicon.ico /images/icon-192.png; do
   if [ "$(status "$base$path")" = 200 ]; then ok "serves $path"; else ng "does not serve $path"; fi
 done
 if [ "$(status "$base/")" = 200 ] && grep -Fq "Reversi.start('#reversi', { players: 4," "$tmp/body"; then ok 'page starts the four-player client'; else ng 'page does not start the four-player client'; fi
