@@ -1745,7 +1745,7 @@ class Reversi
 	public function getPoint($color, $num)
 	{
 		$ret = NULL;
-		if ($this->checkPara($num, 0, ($this->_mMasuCnt * $this->_mMasuCnt)) == 0) {
+		if ($this->checkPara($num, 0, ($this->_mMasuCnt * $this->_mMasuCnt) - 1) == 0) {
 			if ($color == ReversiConst::$REVERSI_STS_BLACK) $ret = $this->_mMasuPointB[$num];
 			else if ($color == ReversiConst::$REVERSI_STS_WHITE) $ret = $this->_mMasuPointW[$num];
 			else if ($color == ReversiConst::$REVERSI_STS_BLUE) $ret = $this->_mMasuPointL[$num];
@@ -1830,7 +1830,7 @@ class Reversi
 	public function getHistory($num)
 	{
 		$ret = NULL;
-		if ($this->checkPara($num, 0, ($this->_mMasuCnt * $this->_mMasuCnt)) == 0) {
+		if ($this->checkPara($num, 0, ($this->_mMasuCnt * $this->_mMasuCnt) - 1) == 0) {
 			$ret = $this->_mMasuHist[$num];
 		}
 		return $ret;
