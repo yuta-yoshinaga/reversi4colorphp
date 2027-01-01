@@ -6,6 +6,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 image=reversi4colorphp-container-test
 # A port other than the default proves that PORT is honoured.
 port=10000
+version=0123456789abcdef0123456789abcdef01234567
 cid=''
 tmp=$(mktemp -d)
 cleanup() {
@@ -15,7 +16,7 @@ cleanup() {
 trap cleanup EXIT
 
 docker build -q -t "$image" "$root" >/dev/null
-cid=$(docker run -d --memory 512m -e PORT="$port" -p "127.0.0.1::$port" "$image")
+cid=$(docker run -d --memory 512m -e PORT="$port" -e RENDER_GIT_COMMIT="$version" -p "127.0.0.1::$port" "$image")
 base="http://$(docker port "$cid" "$port" | head -1)"
 
 fail=0
@@ -32,6 +33,16 @@ if [ "$ready" -ne 1 ]; then docker logs "$cid" >&2; ng 'the page does not answer
 api="$base/scripts/Controller/index.php"
 status() { curl -s -m 10 -o "$tmp/body" -D "$tmp/head" -w '%{http_code}' -b "$tmp/jar" -c "$tmp/jar" "$@"; }
 header() { grep -qi "^$1" "$tmp/head"; }
+
+if [ "$(curl -fsS -D "$tmp/version-head" "$base/version")" = "$version" ] && \
+  grep -qi '^content-type: text/plain; charset=utf-8' "$tmp/version-head" && \
+  grep -qi '^cache-control: no-store' "$tmp/version-head" && \
+  grep -qi '^x-content-type-options: nosniff' "$tmp/version-head" && \
+  ! grep -qi '^set-cookie:' "$tmp/version-head"; then
+  ok 'serves the runtime commit from /version without a cookie'
+else
+  ng '/version does not return the runtime commit and required headers'
+fi
 
 for path in / /manifest.json /js/func.js /js/markup.js /js/ReversiSetting.js /css/bootstrap.min.css /css/style.css /css/theme/Cerulean/bootstrap.min.css "/fonts/$(ls "$root/fonts" | head -n 1)" /images/favicon.ico /images/icon-192.png; do
   if [ "$(status "$base$path")" = 200 ]; then ok "serves $path"; else ng "does not serve $path"; fi
