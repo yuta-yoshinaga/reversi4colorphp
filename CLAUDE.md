@@ -55,7 +55,7 @@ The default branch and pull request target are `develop`. Render automatically d
 
 Use Conventional Commits: `<type>[optional scope]: <description>`.
 
-The Renovate configuration is in `renovate.json`. It configures pull requests targeting `develop` on Mondays from 00:00 to 09:00 Asia/Tokyo, for versions at least seven days old. Automatic merging is disabled. Renovate tracks the Doxygen release tag in `.github/workflows/api-docs.yml` and groups its updates as `doxygen`; update `DOXYGEN_SHA256` in that workflow by hand for each release.
+The Renovate configuration is in `renovate.json`. It configures pull requests targeting `develop` on Mondays from 00:00 to 09:00 Asia/Tokyo, for versions at least seven days old. Automatic merging is disabled. Renovate tracks the Doxygen release tag in `.github/workflows/api-docs.yml` and groups its updates as `doxygen`; its pull request changes the release and `DOXYGEN_SHA256` together.
 
 `GET /version` returns the deployed `RENDER_GIT_COMMIT` (or `unknown`) as plain text without caching or creating a session. `bash .claude/scripts/verify-deploy.sh <base-url> <commit-sha>` checks Render after deployment; its site file list must match the Render build filters. CI runs reversigo's live browser test through `.claude/scripts/browser-test.sh` after the container test.
 
