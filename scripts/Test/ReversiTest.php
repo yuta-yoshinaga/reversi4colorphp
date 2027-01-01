@@ -132,4 +132,20 @@ final class ReversiTest extends TestCase
 		elseif ($comparison === 'notNull') self::assertSame(false, $value === null);
 		else self::assertSame(true, $value !== $expected);
 	}
+
+	/// ポイントと履歴の番号は、マスの数より小さいものだけを受け付ける。
+	public function testPointAndHistoryNumbersStopBeforeTheSquareCount(): void
+	{
+		foreach (array(6, 8) as $max) {
+			$board = new Reversi(6, $max);
+			foreach (array(1, 2, 3, 4) as $color) {
+				self::assertSame(null, $board->getPoint($color, -1), "max $max, color $color");
+				self::assertInstanceOf(ReversiPoint::class, $board->getPoint($color, 35), "max $max, color $color");
+				self::assertSame(null, $board->getPoint($color, 36), "max $max, color $color");
+			}
+			self::assertSame(null, $board->getHistory(-1), "max $max");
+			self::assertInstanceOf(ReversiHistory::class, $board->getHistory(35), "max $max");
+			self::assertSame(null, $board->getHistory(36), "max $max");
+		}
+	}
 }

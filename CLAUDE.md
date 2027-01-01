@@ -45,7 +45,7 @@ Run `git commit` as its own command, not after `cd` or `&&`: commit-time checks 
 - The whole-game test `WholeGameTest` fixes the random seed with `srand()`.
 - Preserve tab indentation, `///` comment headers, and each file's current line endings. Check line endings with `git ls-files --eol`; many PHP files use CRLF.
 - `scripts/` contains application code. The only exceptions are `scripts/shared-hooks.sh` and `scripts/shared-hooks.conf`; put development helpers under `.claude/scripts/`.
-- Files in `.claude/hooks/shared-hooks.manifest` must be exact copies of the corresponding files at the commit recorded in `scripts/shared-hooks.conf` in `go_trumpcards`. A mismatch fails CI. Fix shared hooks in `go_trumpcards`, then run `bash scripts/shared-hooks.sh sync <SHA>`. Put PHP-specific checks in `php-syntax-guard.sh`.
+- Files in `.claude/hooks/shared-hooks.manifest` must be exact copies of the corresponding files at the commit recorded in `scripts/shared-hooks.conf` in `repo-standards`. A mismatch fails CI. Fix shared hooks in `repo-standards`, then run `bash scripts/shared-hooks.sh sync <SHA>`. Put PHP-specific checks in `php-syntax-guard.sh`.
 - API documentation is generated from `Doxygen/Doxyfile.doxy` by `.github/workflows/api-docs.yml` and published on every push to `develop`. It leaves out `scripts/Test`, and a class, member or parameter without a description fails the build, so give every new one a `/// @brief` line. Do not commit generated `_site/`. Published API documentation: https://yuta-yoshinaga.github.io/reversi4colorphp/
 - CodeQL checks JavaScript and GitHub Actions; it does not support PHP.
 
@@ -56,6 +56,8 @@ The default branch and pull request target are `develop`. Render automatically d
 Use Conventional Commits: `<type>[optional scope]: <description>`.
 
 The Renovate configuration is in `renovate.json`. It configures pull requests targeting `develop` on Mondays from 00:00 to 09:00 Asia/Tokyo, for versions at least seven days old. Automatic merging is disabled.
+
+`GET /version` returns the deployed `RENDER_GIT_COMMIT` (or `unknown`) as plain text without caching or creating a session. `bash .claude/scripts/verify-deploy.sh <base-url> <commit-sha>` checks Render after deployment; its site file list must match the Render build filters. CI runs reversigo's live browser test through `.claude/scripts/browser-test.sh` after the container test.
 
 Pull request checks cannot try the "release actions" Renovate group. A push to `master` runs `release-tag.yml`, which creates the next tag (without `v`, after 1.0.5) and a GitHub Release from the Conventional Commits since the last tag.
 
