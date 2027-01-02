@@ -8,12 +8,7 @@
 
 **[遊んでみる](https://reversi4colorphp.onrender.com/)**（しばらくアクセスがないとサーバーが止まるため、最初の表示に時間がかかることがあります）
 
-## 遊び方
-
-- 相手の石を自分の石で挟むと、裏返して自分の色にできます。挟む石は、何色が混ざっていてもかまいません。
-- プレイヤー 1（黒）、2（白）、3（青）、4（赤）の順に打ちます。置ける場所がない人の番は飛ばします。
-- 誰も置けなくなったら終わりです。石が一番多い人が勝ちです。
-- 石の数が一番多い人が 2 人以上いれば、その人たちの引き分けです。
+<img src="docs/images/board.png" alt="対局中の画面" width="480">
 
 ## できること
 
@@ -27,6 +22,13 @@
 - 石、マス、枠線の色と、テーマの変更
 
 設定と戦績はブラウザに保存されます。ページを再読み込みしても、続きから遊べます。
+
+## ルール
+
+- 相手の石を自分の石で挟むと、裏返して自分の色にできます。挟む石は、何色が混ざっていてもかまいません。
+- プレイヤー 1（黒）、2（白）、3（青）、4（赤）の順に打ちます。置ける場所がない人の番は飛ばします。
+- 誰も置けなくなったら終わりです。石が一番多い人が勝ちです。
+- 石の数が一番多い人が 2 人以上いれば、その人たちの引き分けです。
 
 ## 動かし方
 
@@ -91,13 +93,11 @@ PC に入れて遊ぶアプリもあります。
 | `bash .claude/scripts/shared-page.sh check` | reversigo から取り込んだ画面の確認 |
 | `bash .claude/scripts/container-test.sh` | コンテナの動作確認（Docker が必要） |
 
-テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` と `docker pull composer:2` を実行してください。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
+テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` と `docker pull composer:2` を実行してください。ほかのコマンドと開発の決まりは [CLAUDE.md](CLAUDE.md) にあります。変更は `develop` 向けの Pull Request で送ってください。
 
 画面は [reversigo](https://github.com/yuta-yoshinaga/reversigo) のコピーです。修正は reversigo で行います。新しい版は週 1 回自動で Pull Request になり、人がマージします。
 
-変更は `develop` 向けの Pull Request で送ってください。
-
-`master` に反映すると、[本番環境](https://reversi4colorphp.onrender.com/) が更新され、タグと [Release](https://github.com/yuta-yoshinaga/reversi4colorphp/releases) が自動で作られます。
+`master` にマージすると[本番環境](https://reversi4colorphp.onrender.com/)に反映され、[Release](https://github.com/yuta-yoshinaga/reversi4colorphp/releases) も作られます。
 
 ## ライセンス
 
