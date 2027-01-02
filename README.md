@@ -93,11 +93,13 @@ PC に入れて遊ぶアプリもあります。
 | `bash .claude/scripts/shared-page.sh check` | reversigo から取り込んだ画面の確認 |
 | `bash .claude/scripts/container-test.sh` | コンテナの動作確認（Docker が必要） |
 
-テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` と `docker pull composer:2` を実行してください。ほかのコマンドと開発の決まりは [CLAUDE.md](CLAUDE.md) にあります。変更は `develop` 向けの Pull Request で送ってください。
+テストと構文チェックは、PHP がなければ Docker で動きます。その場合は、先に `docker pull php:8.5-cli-alpine` と `docker pull composer:2` を実行してください。詳しくは [CLAUDE.md](CLAUDE.md) を見てください。
 
 画面は [reversigo](https://github.com/yuta-yoshinaga/reversigo) のコピーです。修正は reversigo で行います。新しい版は週 1 回自動で Pull Request になり、人がマージします。
 
-`master` にマージすると[本番環境](https://reversi4colorphp.onrender.com/)に反映され、[Release](https://github.com/yuta-yoshinaga/reversi4colorphp/releases) も作られます。
+変更は `develop` 向けの Pull Request で送ってください。
+
+`master` に反映すると、[本番環境](https://reversi4colorphp.onrender.com/) が更新され、タグと [Release](https://github.com/yuta-yoshinaga/reversi4colorphp/releases) が自動で作られます。
 
 ## ライセンス
 
